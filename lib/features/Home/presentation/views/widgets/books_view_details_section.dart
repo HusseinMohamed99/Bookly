@@ -8,8 +8,11 @@ import 'package:bookly/features/Home/presentation/views/widgets/custom_button_ac
 import 'package:flutter/material.dart';
 
 class BooksViewDetailsSection extends StatelessWidget {
-  const BooksViewDetailsSection(
-      {super.key, required this.screenWidth, required this.bookModel});
+  const BooksViewDetailsSection({
+    super.key,
+    required this.screenWidth,
+    required this.bookModel,
+  });
   final double screenWidth;
   final BookModel bookModel;
 
@@ -35,7 +38,9 @@ class BooksViewDetailsSection extends StatelessWidget {
           Opacity(
             opacity: .7,
             child: Text(
-              bookModel.volumeInfo.authors?[0] ?? '',
+              (bookModel.volumeInfo.authors?.isNotEmpty ?? false)
+                  ? bookModel.volumeInfo.authors!.first.toString()
+                  : '',
               style: StyleManager.textStyle18(
                 fontWeight: FontWeightManager.medium,
               ),
@@ -48,9 +53,7 @@ class BooksViewDetailsSection extends StatelessWidget {
             count: 0,
           ),
           const SizedBox(height: AppSize.s37),
-          CustomButtonAction(
-            bookModel: bookModel,
-          ),
+          CustomButtonAction(bookModel: bookModel),
         ],
       ),
     );

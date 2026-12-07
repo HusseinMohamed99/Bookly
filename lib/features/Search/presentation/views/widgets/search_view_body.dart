@@ -13,31 +13,20 @@ class SearchViewBody extends StatelessWidget {
     final double screenHeight = MediaQuery.sizeOf(context).height;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppPadding.p30),
-      child: CustomScrollView(slivers: [
-        const SliverToBoxAdapter(
-          child: CustomSearchTextField(),
-        ),
-        const SliverToBoxAdapter(
-          child: SizedBox(
-            height: AppSize.s20,
+      child: CustomScrollView(
+        slivers: [
+          const SliverToBoxAdapter(child: CustomSearchTextField()),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSize.s20)),
+          SliverToBoxAdapter(
+            child: Text('Search Result', style: StyleManager.textStyle18()),
           ),
-        ),
-        SliverToBoxAdapter(
-          child: Text(
-            'Search Result',
-            style: StyleManager.textStyle18(),
+          const SliverToBoxAdapter(child: SizedBox(height: AppSize.s20)),
+          SearchResultListView(
+            screenWidth: screenWidth,
+            screenHeight: screenHeight,
           ),
-        ),
-        const SliverToBoxAdapter(
-          child: SizedBox(
-            height: AppSize.s20,
-          ),
-        ),
-        SearchResultListView(
-          screenWidth: screenWidth,
-          screenHeight: screenHeight,
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

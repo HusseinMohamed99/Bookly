@@ -1,12 +1,57 @@
 import 'package:dio/dio.dart';
 
+class MissingApiKeyException implements Exception {
+  const MissingApiKeyException([
+    this.message = 'Google Books API key is missing. Run with --dart-define=GOOGLE_BOOKS_API_KEY=<your_key> to load books.',
+  ]);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class ApiService {
-  final _baseUrl = 'https://www.googleapis.com/books/v1/';
+  static const String _baseUrl = 'https://www.googleapis.com/books/v1/';
+  static const String _envApiKey = String.fromEnvironment(
+    'GOOGLE_BOOKS_API_KEY',
+  );
+
   final Dio _dio;
-  ApiService(this._dio);
+  final String _apiKey;
+
+  ApiService(this._dio, {String apiKey = _envApiKey}) : _apiKey = apiKey.trim();
+
+  static Uri buildRequestUri({
+    required String endPoint,
+    required String apiKey,
+  }) {
+    final trimmedKey = apiKey.trim();
+    if (trimmedKey.isEmpty) {
+      throw const MissingApiKeyException();
+    }
+
+    final normalizedEndPoint = endPoint.startsWith('/')
+        ? endPoint.substring(1)
+        : endPoint;
+    final resolvedUri = Uri.parse(_baseUrl).resolve(normalizedEndPoint);
+    final queryParameters = <String, dynamic>{
+      ...resolvedUri.queryParametersAll,
+      'key': trimmedKey,
+    };
+    return resolvedUri.replace(queryParameters: queryParameters);
+  }
 
   Future<Map<String, dynamic>> get({required String endPoint}) async {
-    var response = await _dio.get('$_baseUrl$endPoint');
-    return response.data;
+    final requestUri = buildRequestUri(endPoint: endPoint, apiKey: _apiKey);
+    final response = await _dio.getUri<dynamic>(requestUri);
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    throw const FormatException('Unexpected API response format.');
   }
 }

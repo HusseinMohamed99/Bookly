@@ -24,10 +24,7 @@ class HomeViewBody extends StatelessWidget {
             ],
           ),
         ),
-        NewestListView(
-          screenWidth: screenWidth,
-          screenHeight: screenHeight,
-        ),
+        NewestListView(screenWidth: screenWidth, screenHeight: screenHeight),
       ],
     );
   }

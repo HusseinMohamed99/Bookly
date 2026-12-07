@@ -18,33 +18,44 @@ class ServerFailure extends Failure {
       case DioExceptionType.receiveTimeout:
         return ServerFailure('Receive Timeout');
 
+      case DioExceptionType.transformTimeout:
+        return ServerFailure('Transform Timeout');
+
       case DioExceptionType.badCertificate:
         return ServerFailure("Bad Certificate");
 
       case DioExceptionType.badResponse:
         return ServerFailure.fromResponse(
-            dioException.response!.statusCode, dioException.response!.data);
+          dioException.response?.statusCode,
+          dioException.response?.data,
+        );
       case DioExceptionType.cancel:
         return ServerFailure("Request to API server was cancelled");
 
       case DioExceptionType.connectionError:
         return ServerFailure(
-            "Connection to API server failed due to internet connection");
+          "Connection to API server failed due to internet connection",
+        );
 
       case DioExceptionType.unknown:
-        if (dioException.message!.contains('SocketException')) {
+        if (dioException.message?.contains('SocketException') ?? false) {
           return ServerFailure("No internet connection");
         }
-        return ServerFailure("Unexpected Error, Please try again!");
-      default:
         return ServerFailure("Unexpected Error, Please try again!");
     }
   }
   factory ServerFailure.fromResponse(int? statusCode, dynamic response) {
     if (statusCode == 400 || statusCode == 401 || statusCode == 403) {
-      return ServerFailure(response['error']['message']);
+      if (response is Map<String, dynamic> &&
+          response['error'] is Map<String, dynamic> &&
+          response['error']['message'] is String) {
+        return ServerFailure(response['error']['message'] as String);
+      }
+      return ServerFailure('Something went wrong, Please try later!');
     } else if (statusCode == 404) {
       return ServerFailure('Your request not found, Please try later!');
+    } else if (statusCode == 429) {
+      return ServerFailure('Daily book quota reached. Please try again later.');
     } else if (statusCode == 500) {
       return ServerFailure('Internal Server Error, Please try later!');
     } else {

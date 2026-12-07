@@ -3,10 +3,7 @@ import 'package:bookly/core/utils/style_manager.dart';
 import 'package:flutter/material.dart';
 
 class AnimatedText extends StatelessWidget {
-  const AnimatedText({
-    super.key,
-    required this.slidingAnimation,
-  });
+  const AnimatedText({super.key, required this.slidingAnimation});
 
   final Animation<Offset> slidingAnimation;
 

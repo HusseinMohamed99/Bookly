@@ -23,10 +23,7 @@ class BooksListViewItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        GoRouter.of(context).push(
-          AppRouter.bookDetailsView,
-          extra: bookModel,
-        );
+        GoRouter.of(context).push(AppRouter.bookDetailsView, extra: bookModel);
       },
       child: SizedBox(
         height: 150,
@@ -34,10 +31,9 @@ class BooksListViewItem extends StatelessWidget {
         child: Row(
           children: [
             CustomBookImage(
-                imageUrl: bookModel.volumeInfo.imageLinks?.thumbnail ?? ''),
-            const SizedBox(
-              width: AppSize.s30,
+              imageUrl: bookModel.volumeInfo.imageLinks?.thumbnail ?? '',
             ),
+            const SizedBox(width: AppSize.s30),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +51,9 @@ class BooksListViewItem extends StatelessWidget {
                   Opacity(
                     opacity: 0.7,
                     child: Text(
-                      bookModel.volumeInfo.authors?[0] ?? '',
+                      (bookModel.volumeInfo.authors?.isNotEmpty ?? false)
+                          ? bookModel.volumeInfo.authors!.first.toString()
+                          : '',
                       style: StyleManager.textStyle14(
                         fontWeight: FontWeightManager.medium,
                       ),
@@ -72,10 +70,7 @@ class BooksListViewItem extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
-                        const BookRating(
-                          rating: 0,
-                          count: 0,
-                        ),
+                        const BookRating(rating: 0, count: 0),
                       ],
                     ),
                   ),

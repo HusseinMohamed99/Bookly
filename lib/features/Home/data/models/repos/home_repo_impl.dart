@@ -9,82 +9,33 @@ class HomeRepoImpl implements HomeRepo {
   final ApiService apiService;
   HomeRepoImpl(this.apiService);
   @override
-  Future<Either<Failure, List<BookModel>>> getNewestBooks() async {
-    try {
-      Map<String, dynamic> data = await apiService.get(
-          endPoint:
-              'volumes?Filtering=free-ebooks&Sorting=newest&q=subject:programming');
-      List<BookModel> books = [];
-      for (var book in data['items']) {
-        try {
-          books.add(
-            BookModel.fromJson(book),
-          );
-        } catch (e) {
-          books.add(
-            BookModel.fromJson(book),
-          );
-        }
-      }
-      return right(books);
-    } catch (e) {
-      if (e is DioException) {
-        return left(ServerFailure.fromDioError(e));
-      }
-      return left(
-        ServerFailure(
-          e.toString(),
-        ),
-      );
-    }
-  }
+  Future<Either<Failure, List<BookModel>>> getNewestBooks() => _fetchBooks(
+    'volumes?Filtering=free-ebooks&Sorting=newest&q=subject:programming',
+  );
 
   @override
-  Future<Either<Failure, List<BookModel>>> getFeaturedBooks() async {
-    try {
-      Map<String, dynamic> data = await apiService.get(
-          endPoint: 'volumes?Filtering=free-ebooks&q=programming');
-      List<BookModel> books = [];
-      for (var book in data['items']) {
-        try {
-          books.add(
-            BookModel.fromJson(book),
-          );
-        } catch (e) {
-          books.add(
-            BookModel.fromJson(book),
-          );
-        }
-      }
-      return right(books);
-    } catch (e) {
-      if (e is DioException) {
-        return left(ServerFailure.fromDioError(e));
-      }
-      return left(
-        ServerFailure(
-          e.toString(),
-        ),
-      );
-    }
-  }
+  Future<Either<Failure, List<BookModel>>> getFeaturedBooks() =>
+      _fetchBooks('volumes?Filtering=free-ebooks&q=programming');
 
   @override
-  Future<Either<Failure, List<BookModel>>> getSimilarBooks() async {
+  Future<Either<Failure, List<BookModel>>> getSimilarBooks() => _fetchBooks(
+    'volumes?Filtering=free-ebooks&sorting=similar&q=programming',
+  );
+
+  Future<Either<Failure, List<BookModel>>> _fetchBooks(String endPoint) async {
     try {
-      Map<String, dynamic> data = await apiService.get(
-          endPoint:
-              'volumes?Filtering=free-ebooks&sorting=similar&q=programming');
-      List<BookModel> books = [];
-      for (var book in data['items']) {
-        try {
-          books.add(
-            BookModel.fromJson(book),
-          );
-        } catch (e) {
-          books.add(
-            BookModel.fromJson(book),
-          );
+      final Map<String, dynamic> data = await apiService.get(
+        endPoint: endPoint,
+      );
+      final dynamic items = data['items'];
+      final List<BookModel> books = [];
+      if (items is List) {
+        for (final dynamic book in items) {
+          try {
+            books.add(BookModel.fromJson(book as Map<String, dynamic>));
+          } catch (_) {
+            // Skip malformed items so valid books still load.
+          }
         }
       }
       return right(books);
@@ -92,11 +43,7 @@ class HomeRepoImpl implements HomeRepo {
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       }
-      return left(
-        ServerFailure(
-          e.toString(),
-        ),
-      );
+      return left(ServerFailure(e.toString()));
     }
   }
 }

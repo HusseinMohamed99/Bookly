@@ -4,9 +4,7 @@ import 'package:bookly/core/utils/value_manager.dart';
 import 'package:flutter/material.dart';
 
 class NewestText extends StatelessWidget {
-  const NewestText({
-    super.key,
-  });
+  const NewestText({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,10 +14,7 @@ class NewestText extends StatelessWidget {
         top: AppPadding.p51,
         bottom: AppPadding.p20,
       ),
-      child: Text(
-        AppString.newest,
-        style: StyleManager.textStyle18(),
-      ),
+      child: Text(AppString.newest, style: StyleManager.textStyle18()),
     );
   }
 }

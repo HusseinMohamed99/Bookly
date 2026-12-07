@@ -6,8 +6,11 @@ import 'package:bookly/features/Home/presentation/views/widgets/similar_book_lis
 import 'package:flutter/material.dart';
 
 class SimilarBooksSection extends StatelessWidget {
-  const SimilarBooksSection(
-      {super.key, required this.screenHeight, required this.imageUrl});
+  const SimilarBooksSection({
+    super.key,
+    required this.screenHeight,
+    required this.imageUrl,
+  });
   final double screenHeight;
   final String imageUrl;
 
@@ -23,9 +26,7 @@ class SimilarBooksSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSize.s16),
-        SimilarBooksListView(
-          screenHeight: screenHeight,
-        ),
+        SimilarBooksListView(screenHeight: screenHeight),
       ],
     );
   }

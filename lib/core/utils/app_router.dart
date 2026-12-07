@@ -15,21 +15,13 @@ abstract class AppRouter {
   static const searchView = '/searchView';
   static final router = GoRouter(
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const SplashView(),
-      ),
-      GoRoute(
-        path: homeView,
-        builder: (context, state) => const HomeView(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const SplashView()),
+      GoRoute(path: homeView, builder: (context, state) => const HomeView()),
       GoRoute(
         path: bookDetailsView,
         builder: (context, state) => BlocProvider(
           create: (context) => SimilarBooksCubit(getIt.get<HomeRepoImpl>()),
-          child: BookDetailsView(
-            bookModel: state.extra as BookModel,
-          ),
+          child: BookDetailsView(bookModel: state.extra as BookModel),
         ),
       ),
       GoRoute(

@@ -40,7 +40,7 @@ class BookDetailsViewBody extends StatelessWidget {
               const SizedBox(height: AppSize.s40),
             ],
           ),
-        )
+        ),
       ],
     );
   }

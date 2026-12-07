@@ -7,10 +7,7 @@ import 'package:bookly/features/Home/data/models/book_model/book_model.dart';
 import 'package:flutter/material.dart';
 
 class CustomButtonAction extends StatelessWidget {
-  const CustomButtonAction({
-    super.key,
-    required this.bookModel,
-  });
+  const CustomButtonAction({super.key, required this.bookModel});
   final BookModel bookModel;
   @override
   Widget build(BuildContext context) {
@@ -41,7 +38,10 @@ class CustomButtonAction extends StatelessWidget {
                 bottomRight: Radius.circular(16),
               ),
               function: () {
-                urlLauncher(context, bookModel.volumeInfo.previewLink!);
+                final previewLink = bookModel.volumeInfo.previewLink;
+                if (previewLink != null) {
+                  urlLauncher(context, previewLink);
+                }
               },
             ),
           ),

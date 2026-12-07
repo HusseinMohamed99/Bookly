@@ -8,10 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SimilarBooksListView extends StatelessWidget {
-  const SimilarBooksListView({
-    super.key,
-    required this.screenHeight,
-  });
+  const SimilarBooksListView({super.key, required this.screenHeight});
 
   final double screenHeight;
 
@@ -32,7 +29,7 @@ class SimilarBooksListView extends StatelessWidget {
                   child: CustomBookImage(
                     imageUrl:
                         state.books[index].volumeInfo.imageLinks!.thumbnail ??
-                            '',
+                        '',
                   ),
                 );
               },

@@ -15,9 +15,8 @@ class BookDetailsView extends StatefulWidget {
 class _BookDetailsViewState extends State<BookDetailsView> {
   @override
   void initState() {
-    BlocProvider.of<SimilarBooksCubit>(context).getSimilarBooks(
-      category: widget.bookModel.volumeInfo.categories![0],
-    );
+    BlocProvider.of<SimilarBooksCubit>(context)
+        .getSimilarBooks(category: widget.bookModel.volumeInfo.categories![0]);
 
     super.initState();
   }
@@ -25,11 +24,7 @@ class _BookDetailsViewState extends State<BookDetailsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: BookDetailsViewBody(
-          bookModel: widget.bookModel,
-        ),
-      ),
+      body: SafeArea(child: BookDetailsViewBody(bookModel: widget.bookModel)),
     );
   }
 }

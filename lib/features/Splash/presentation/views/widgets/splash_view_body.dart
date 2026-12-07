@@ -39,12 +39,9 @@ class _SplashViewBodyState extends State<SplashViewBody>
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SvgPicture.asset(
-          Assets.imagesLogo,
-          width: screenWidth * .8,
-        ),
+        SvgPicture.asset(Assets.imagesLogo, width: screenWidth * .8),
         const SizedBox(height: AppSize.s20),
-        AnimatedText(slidingAnimation: slidingAnimation)
+        AnimatedText(slidingAnimation: slidingAnimation),
       ],
     );
   }
@@ -62,11 +59,9 @@ class _SplashViewBodyState extends State<SplashViewBody>
   }
 
   void navigateToHomeView() {
-    Future.delayed(
-      const Duration(seconds: 3),
-      () {
-        GoRouter.of(context).push(AppRouter.homeView);
-      },
-    );
+    Future.delayed(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      GoRouter.of(context).go(AppRouter.homeView);
+    });
   }
 }

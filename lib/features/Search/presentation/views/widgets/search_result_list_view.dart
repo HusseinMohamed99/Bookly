@@ -13,21 +13,16 @@ class SearchResultListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          return const Padding(
-            padding: EdgeInsets.only(
-              bottom: AppPadding.p20,
-            ),
-            // child: BooksListViewItem(
-            //   screenWidth: screenWidth,
-            //   screenHeight: screenHeight,
-            // ),
-            child: Text('data'),
-          );
-        },
-        childCount: 10,
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        return const Padding(
+          padding: EdgeInsets.only(bottom: AppPadding.p20),
+          // child: BooksListViewItem(
+          //   screenWidth: screenWidth,
+          //   screenHeight: screenHeight,
+          // ),
+          child: Text('data'),
+        );
+      }, childCount: 10),
     );
   }
 }

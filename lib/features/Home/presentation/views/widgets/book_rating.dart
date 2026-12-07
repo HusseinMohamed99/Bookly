@@ -22,17 +22,11 @@ class BookRating extends StatelessWidget {
         SvgPicture.asset(Assets.imagesStar),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppPadding.p6),
-          child: Text(
-            rating.toString(),
-            style: StyleManager.textStyle16(),
-          ),
+          child: Text(rating.toString(), style: StyleManager.textStyle16()),
         ),
         Opacity(
           opacity: 0.5,
-          child: Text(
-            '($count)',
-            style: StyleManager.textStyle14(),
-          ),
+          child: Text('($count)', style: StyleManager.textStyle14()),
         ),
       ],
     );

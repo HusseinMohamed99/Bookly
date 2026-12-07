@@ -28,10 +28,7 @@ class CustomButton extends StatelessWidget {
             borderRadius: borderRadius ?? BorderRadius.circular(12),
           ),
         ),
-        child: Text(
-          text,
-          style: StyleManager.textStyle18(color: textColor),
-        ),
+        child: Text(text, style: StyleManager.textStyle18(color: textColor)),
       ),
     );
   }

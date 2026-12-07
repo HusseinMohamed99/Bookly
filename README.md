@@ -1,6 +1,6 @@
 # Bookly
 
-Bookly is a Flutter free-ebooks browser built on the public [Google Books API](https://developers.google.com/books/docs/v1/using) (no API key required).
+Bookly is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`).
 
 ## Current Features
 
@@ -31,7 +31,7 @@ Bookly is a Flutter free-ebooks browser built on the public [Google Books API](h
 git clone https://github.com/HusseinMohamed99/Bookly.git
 cd Bookly
 flutter pub get
-flutter run
+flutter run --dart-define=GOOGLE_BOOKS_API_KEY=<your_api_key>
 ```
 
 ### Verification Commands

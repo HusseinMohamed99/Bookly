@@ -7,10 +7,13 @@ class CustomErrorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Text(
-        errorMessage,
-        textAlign: TextAlign.center,
-        style: StyleManager.textStyle18(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Text(
+          errorMessage,
+          textAlign: TextAlign.center,
+          style: StyleManager.textStyle18(),
+        ),
       ),
     );
   }

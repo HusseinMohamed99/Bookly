@@ -15,8 +15,12 @@ class BookDetailsView extends StatefulWidget {
 class _BookDetailsViewState extends State<BookDetailsView> {
   @override
   void initState() {
+    final categories = widget.bookModel.volumeInfo.categories;
+    final category = (categories != null && categories.isNotEmpty)
+        ? categories.first
+        : '';
     BlocProvider.of<SimilarBooksCubit>(context)
-        .getSimilarBooks(category: widget.bookModel.volumeInfo.categories![0]);
+        .getSimilarBooks(category: category);
 
     super.initState();
   }

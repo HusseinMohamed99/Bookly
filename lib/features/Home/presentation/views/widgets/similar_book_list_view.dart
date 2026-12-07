@@ -22,13 +22,13 @@ class SimilarBooksListView extends StatelessWidget {
             child: ListView.builder(
               physics: const BouncingScrollPhysics(),
               scrollDirection: Axis.horizontal,
-              itemCount: 10,
+              itemCount: state.books.length,
               itemBuilder: (context, index) {
                 return Padding(
                   padding: const EdgeInsets.only(right: AppPadding.p10),
                   child: CustomBookImage(
                     imageUrl:
-                        state.books[index].volumeInfo.imageLinks!.thumbnail ??
+                        state.books[index].volumeInfo.imageLinks?.thumbnail ??
                         '',
                   ),
                 );

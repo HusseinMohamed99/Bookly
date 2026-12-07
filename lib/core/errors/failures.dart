@@ -54,6 +54,8 @@ class ServerFailure extends Failure {
       return ServerFailure('Something went wrong, Please try later!');
     } else if (statusCode == 404) {
       return ServerFailure('Your request not found, Please try later!');
+    } else if (statusCode == 429) {
+      return ServerFailure('Daily book quota reached. Please try again later.');
     } else if (statusCode == 500) {
       return ServerFailure('Internal Server Error, Please try later!');
     } else {

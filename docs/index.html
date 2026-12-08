@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raff — رفّ | كتب مجانية</title>
+<meta name="description" content="رفّ — تصفّح كتبًا مجانية، ابحث، واحفظ كتبك على رفّك. Raff, a free-ebooks browser.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#100B20;color:#F7F2EA;line-height:1.7}
+img,svg{max-width:100%}
+.wrap{width:min(1024px,100%);margin:0 auto;padding:0 20px}
+header{padding:56px 0 32px;text-align:center}
+.icon{width:112px;height:112px;border-radius:50%}
+h1{font-size:clamp(2rem,7vw,3.4rem);margin:12px 0 4px}
+.tagline{color:#EF8262;font-size:clamp(1.05rem,3.5vw,1.4rem);margin:0}
+.btn{display:inline-block;margin:24px 6px 0;padding:14px 34px;border-radius:999px;background:#EF8262;color:#100B20;font-weight:700;text-decoration:none}
+.btn.disabled{background:#3A3358;color:#CFC8E8;cursor:default}
+.rating{color:#CFC8E8}
+section{padding:28px 0}
+h2{color:#F4C95D;font-size:clamp(1.4rem,4.5vw,2rem)}
+.card{background:#1B1533;border:1px solid #322A55;border-radius:20px;padding:22px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.banner{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.banner .icon{width:84px;height:84px}
+.shots{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.shot{width:min(220px,100%);aspect-ratio:9/19;border:2px dashed #EF8262;border-radius:28px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#CFC8E8;background:#17112B}
+table{width:100%;border-collapse:collapse}
+td{padding:10px 6px;border-bottom:1px solid #322A55;vertical-align:top}
+td:first-child{color:#CFC8E8;width:42%}
+footer{padding:36px 0 56px;text-align:center;color:#CFC8E8}
+a{color:#EF8262}
+.en{direction:ltr;text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img class="icon" src="favicon.svg" alt="Raff — رفّ">
+  <h1>Raff — رفّ</h1>
+  <p class="tagline">رفّ الليل… كتب مجانية على رفّك</p>
+  <p>تصفّح كتبًا مجانية، ابحث عن كتابك الجاي، واحفظ اللي يعجبك على رفّك الخاص.</p>
+  <span class="btn disabled" aria-disabled="true">Coming soon — قريبًا</span>
+  <p class="rating">لا توجد تقييمات بعد</p>
+</header>
+
+<section>
+  <h2>ما الجديد — الإصدار 2.2.0</h2>
+  <div class="card">
+    <p>تجهيزات الإصدار: بنية تحتية للمتابعة والتحديثات (Firebase Remote Config وSentry) تعمل فقط عند تفعيلها من المطوّر، وتحديث أدوات بناء أندرويد، وصفحة تعريفية للتطبيق. تجربة «رفّ الليل» كما هي: الرئيسية، البحث، ورفّي.</p>
+  </div>
+</section>
+
+<section>
+  <h2>لمحة عن التطبيق</h2>
+  <div class="card banner">
+    <img class="icon" src="favicon.svg" alt="">
+    <div>
+      <strong>Raff — رفّ | كتب مجانية</strong>
+      <p>مكتبة ليلية هادية: كتب واقفة على أرفف خشبية، بالعربي أولًا مع تبديل للإنجليزية بضغطة واحدة.</p>
+    </div>
+  </div>
+  <p>كل معلومة معروضة جاية من بيانات الكتاب الحقيقية — مفيش تقييمات أو أسعار متلفّقة.</p>
+  <div class="features">
+    <div class="card"><strong>🏠 الرئيسية</strong><p>تصنيفات جاهزة: برمجة، روايات، علوم، تاريخ، سير، أعمال، طبخ وسفر.</p></div>
+    <div class="card"><strong>🔎 بحث حقيقي</strong><p>ابحث في Google Books وارجع لبحثك الأخير بسرعة.</p></div>
+    <div class="card"><strong>📚 رفّي</strong><p>احفظ كتبك المفضلة وتابع حالتها: على رفّي، بقراه دلوقتي، خلّصته.</p></div>
+    <div class="card"><strong>📖 تفاصيل الكتاب</strong><p>الغلاف والوصف وعدد الصفحات والناشر — ومعاينة لما تكون متاحة.</p></div>
+  </div>
+  <h2>لقطات من التطبيق</h2>
+  <!-- Screenshot slots: replace each .shot with a real device screenshot before publishing. See README-slots.md -->
+  <div class="shots">
+    <figure class="shot">لقطة شاشة حقيقية قريبًا<br>الرئيسية</figure>
+    <figure class="shot">لقطة شاشة حقيقية قريبًا<br>البحث</figure>
+    <figure class="shot">لقطة شاشة حقيقية قريبًا<br>تفاصيل الكتاب</figure>
+    <figure class="shot">لقطة شاشة حقيقية قريبًا<br>رفّي</figure>
+  </div>
+</section>
+
+<section>
+  <h2>بيانات التطبيق</h2>
+  <div class="card"><table>
+    <tr><td>الإصدار</td><td>2.2.0</td></tr>
+    <tr><td>الحجم</td><td><!-- APK_SIZE -->قيد القياس</td></tr>
+    <tr><td>آخر تحديث</td><td>قيد الإصدار — لم يُنشر بعد</td></tr>
+    <tr><td>أندرويد</td><td>7.0 أو أحدث</td></tr>
+    <tr><td>iOS</td><td>قيد التجهيز</td></tr>
+    <tr><td>عدد التنزيلات</td><td>لا توجد تنزيلات بعد</td></tr>
+    <tr><td>مشتريات داخل التطبيق</td><td>لا</td></tr>
+    <tr><td>إعلانات</td><td>لا</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>بكل وضوح</h2>
+  <div class="card">
+    <p>التطبيق لسه مش منشور على أي متجر، وزر التنزيل «قريبًا» لحد ما يتوفر رابط رسمي. نسخة الأندرويد التجريبية الحالية موقّعة بمفتاح تطوير (debug-signed) وليست نسخة متجر. الكتب وبياناتها من Google Books API وبتحتاج اتصال بالإنترنت، وبعض الكتب قد لا تتوفر لها معاينة. رفّك ومفضلتك محفوظة على جهازك.</p>
+  </div>
+</section>
+
+<section class="en" lang="en">
+  <h2>About Raff</h2>
+  <div class="card">
+    <p>Raff (رفّ, “shelf”) is a free-ebooks browser: browse categories, search Google Books, and keep favorites on your own shelf with reading status. Arabic-first with a one-tap English toggle. Not on any store yet — download is <strong>Coming soon</strong>, and there are no ratings yet.</p>
+  </div>
+</section>
+
+<footer>
+  <p>الدعم والتواصل: <a href="https://github.com/HusseinMohamed99/Bookly">GitHub — HusseinMohamed99/Bookly</a></p>
+  <span class="btn disabled" aria-disabled="true">Coming soon — قريبًا</span>
+  <p>Raff — رفّ · 2.2.0</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import 'package:bookly/core/errors/failures.dart';
+import 'package:raff/core/errors/failures.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

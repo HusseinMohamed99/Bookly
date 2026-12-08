@@ -1,5 +1,5 @@
-import 'package:bookly/core/utils/app_string.dart';
-import 'package:bookly/core/widgets/custom_snack_bar.dart';
+import 'package:raff/core/utils/app_string.dart';
+import 'package:raff/core/widgets/custom_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 

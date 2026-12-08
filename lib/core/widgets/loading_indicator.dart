@@ -1,4 +1,4 @@
-import 'package:bookly/core/utils/color_manager.dart';
+import 'package:raff/core/utils/color_manager.dart';
 import 'package:flutter/material.dart';
 
 class AdaptiveIndicator extends StatelessWidget {

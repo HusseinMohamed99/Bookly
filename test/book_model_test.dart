@@ -1,5 +1,5 @@
-import 'package:bookly/features/Home/data/models/book_model/book_model.dart';
-import 'package:bookly/features/Home/data/models/book_model/volume_info.dart';
+import 'package:raff/features/Home/data/models/book_model/book_model.dart';
+import 'package:raff/features/Home/data/models/book_model/volume_info.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

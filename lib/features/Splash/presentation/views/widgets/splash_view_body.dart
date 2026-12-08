@@ -1,7 +1,9 @@
-import 'package:bookly/core/utils/app_router.dart';
-import 'package:bookly/core/utils/image_assets.dart';
-import 'package:bookly/core/utils/value_manager.dart';
-import 'package:bookly/features/Splash/presentation/views/widgets/animated_text.dart';
+import 'package:raff/core/utils/app_router.dart';
+import 'package:raff/core/utils/app_string.dart';
+import 'package:raff/core/utils/image_assets.dart';
+import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/utils/value_manager.dart';
+import 'package:raff/features/Splash/presentation/views/widgets/animated_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -34,12 +36,18 @@ class _SplashViewBodyState extends State<SplashViewBody>
 
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.sizeOf(context).width;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SvgPicture.asset(Assets.imagesLogo, width: screenWidth * .8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SvgPicture.asset(Assets.imagesLogo, height: AppSize.s50),
+            const SizedBox(width: AppPadding.p10),
+            Text(AppString.appName, style: StyleManager.textStyle30()),
+          ],
+        ),
         const SizedBox(height: AppSize.s20),
         AnimatedText(slidingAnimation: slidingAnimation),
       ],

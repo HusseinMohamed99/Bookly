@@ -1,4 +1,4 @@
-import 'package:bookly/core/utils/font_manager.dart';
+import 'package:raff/core/utils/font_manager.dart';
 import 'package:flutter/material.dart';
 
 class StyleManager {

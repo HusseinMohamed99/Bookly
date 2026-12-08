@@ -1,7 +1,7 @@
-import 'package:bookly/features/Home/presentation/views/widgets/custom_app_bar.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/featured_book_list_view.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/newest_list_view.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/newest_widget.dart';
+import 'package:raff/features/Home/presentation/views/widgets/custom_app_bar.dart';
+import 'package:raff/features/Home/presentation/views/widgets/featured_book_list_view.dart';
+import 'package:raff/features/Home/presentation/views/widgets/newest_list_view.dart';
+import 'package:raff/features/Home/presentation/views/widgets/newest_widget.dart';
 import 'package:flutter/material.dart';
 
 class HomeViewBody extends StatelessWidget {

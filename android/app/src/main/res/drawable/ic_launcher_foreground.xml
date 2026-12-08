@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Raff bookshelf mark as an adaptive-icon foreground layer.
+     108dp canvas; the shelf art is kept inside the central 72dp safe zone
+     (18..90) so circle/squircle masks never clip the books. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Upright spines: coral, amber, cream -->
+    <path
+        android:fillColor="#EF8262"
+        android:pathData="M30.75,38.25 h9.75 v38.25 h-9.75 z" />
+    <path
+        android:fillColor="#E8A33D"
+        android:pathData="M42.75,32.25 h9.75 v44.25 h-9.75 z" />
+    <path
+        android:fillColor="#F3E5D0"
+        android:pathData="M54.75,41.25 h9 v35.25 h-9 z" />
+
+    <!-- Spine bands -->
+    <path
+        android:fillColor="#40100B20"
+        android:pathData="M30.75,44.25 h9.75 v2.25 h-9.75 z" />
+    <path
+        android:fillColor="#40100B20"
+        android:pathData="M30.75,67.5 h9.75 v2.25 h-9.75 z" />
+    <path
+        android:fillColor="#40100B20"
+        android:pathData="M42.75,39 h9.75 v2.25 h-9.75 z" />
+    <path
+        android:fillColor="#40100B20"
+        android:pathData="M42.75,67.5 h9.75 v2.25 h-9.75 z" />
+    <path
+        android:fillColor="#33100B20"
+        android:pathData="M54.75,47.25 h9 v2.25 h-9 z" />
+    <path
+        android:fillColor="#33100B20"
+        android:pathData="M54.75,67.5 h9 v2.25 h-9 z" />
+
+    <!-- Leaning book, rotated about its bottom centre on the shelf -->
+    <group
+        android:pivotX="70.5"
+        android:pivotY="76.5"
+        android:rotation="14">
+        <path
+            android:fillColor="#C95F42"
+            android:pathData="M66,39.75 h9 v36.75 h-9 z" />
+        <path
+            android:fillColor="#40100B20"
+            android:pathData="M66,45.75 h9 v2.25 h-9 z" />
+        <path
+            android:fillColor="#40100B20"
+            android:pathData="M66,67.5 h9 v2.25 h-9 z" />
+    </group>
+
+    <!-- Wooden shelf plank -->
+    <path
+        android:fillColor="#8A5A33"
+        android:pathData="M24,76.5 h60 v5.25 h-60 z" />
+    <path
+        android:fillColor="#A9743F"
+        android:pathData="M24,76.5 h60 v1.5 h-60 z" />
+</vector>

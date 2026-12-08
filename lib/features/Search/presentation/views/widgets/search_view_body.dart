@@ -1,7 +1,7 @@
-import 'package:bookly/core/utils/style_manager.dart';
-import 'package:bookly/core/utils/value_manager.dart';
-import 'package:bookly/features/Search/presentation/views/widgets/custom_search_text_field.dart';
-import 'package:bookly/features/Search/presentation/views/widgets/search_result_list_view.dart';
+import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/utils/value_manager.dart';
+import 'package:raff/features/Search/presentation/views/widgets/custom_search_text_field.dart';
+import 'package:raff/features/Search/presentation/views/widgets/search_result_list_view.dart';
 import 'package:flutter/material.dart';
 
 class SearchViewBody extends StatelessWidget {

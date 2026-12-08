@@ -1,4 +1,4 @@
-import 'package:bookly/core/utils/style_manager.dart';
+import 'package:raff/core/utils/style_manager.dart';
 import 'package:flutter/material.dart';
 
 class CustomErrorWidget extends StatelessWidget {

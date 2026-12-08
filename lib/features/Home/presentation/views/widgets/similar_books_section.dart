@@ -1,8 +1,8 @@
-import 'package:bookly/core/utils/app_string.dart';
-import 'package:bookly/core/utils/font_manager.dart';
-import 'package:bookly/core/utils/style_manager.dart';
-import 'package:bookly/core/utils/value_manager.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/similar_book_list_view.dart';
+import 'package:raff/core/utils/app_string.dart';
+import 'package:raff/core/utils/font_manager.dart';
+import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/utils/value_manager.dart';
+import 'package:raff/features/Home/presentation/views/widgets/similar_book_list_view.dart';
 import 'package:flutter/material.dart';
 
 class SimilarBooksSection extends StatelessWidget {

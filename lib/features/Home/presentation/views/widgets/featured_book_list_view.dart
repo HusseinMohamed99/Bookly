@@ -1,62 +1,34 @@
-import 'package:raff/core/utils/app_router.dart';
-import 'package:raff/core/utils/value_manager.dart';
-import 'package:raff/core/widgets/custom_error_widget.dart';
-import 'package:raff/core/widgets/loading_indicator.dart';
+import 'package:raff/core/localization/app_strings.dart';
+import 'package:raff/core/widgets/book_shelf_row.dart';
+import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_cubit.dart';
 import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_state.dart';
-import 'package:raff/features/Home/presentation/views/widgets/custom_book_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 class FeaturedBooksListView extends StatelessWidget {
-  const FeaturedBooksListView({super.key, required this.screenHeight});
-
-  final double screenHeight;
+  const FeaturedBooksListView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     return BlocBuilder<FeaturedBooksCubit, FeaturedBooksState>(
       builder: (context, state) {
         if (state is FeaturedBooksLoaded) {
-          return SizedBox(
-            height: screenHeight * 0.3,
-            child: Padding(
-              padding: const EdgeInsets.only(left: AppPadding.p30),
-              child: ListView.builder(
-                physics: const BouncingScrollPhysics(),
-                scrollDirection: Axis.horizontal,
-                itemCount: state.books.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: AppPadding.p16),
-                    child: GestureDetector(
-                      onTap: () {
-                        GoRouter.of(context).push(
-                          AppRouter.bookDetailsView,
-                          extra: state.books[index],
-                        );
-                      },
-                      child: CustomBookImage(
-                        imageUrl:
-                            state
-                                .books[index]
-                                .volumeInfo
-                                .imageLinks
-                                ?.thumbnail ??
-                            '',
-                      ),
-                    ),
-                  );
-                },
-              ),
+          if (state.books.isEmpty) {
+            return ShelfEmptyView(message: strings.emptyShelf);
+          }
+          return BookShelfRow(books: state.books);
+        }
+        if (state is FeaturedBooksError) {
+          return ShelfErrorView(
+            message: state.message,
+            onRetry: () => context.read<FeaturedBooksCubit>().getFeaturedBooks(
+              forceRefresh: true,
             ),
           );
-        } else if (state is FeaturedBooksError) {
-          return CustomErrorWidget(errorMessage: state.message);
-        } else {
-          return const AdaptiveIndicator();
         }
+        return const ShelfShimmer();
       },
     );
   }

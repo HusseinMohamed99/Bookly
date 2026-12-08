@@ -1,5 +1,5 @@
 import 'package:raff/core/errors/failures.dart';
-import 'package:raff/core/utils/api_service.dart';
+import 'package:raff/core/services/api_service.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +32,7 @@ Map<String, dynamic> _validBookJson(String id, String title) =>
 void main() {
   group('HomeRepoImpl', () {
     test(
-      'returns parsed books for normal items across all endpoints',
+      'returns parsed books with correct Google Books query params',
       () async {
         final apiService = _FakeApiService(
           handler: (_) async => <String, dynamic>{
@@ -46,7 +46,7 @@ void main() {
 
         final newest = await repo.getNewestBooks();
         final featured = await repo.getFeaturedBooks();
-        final similar = await repo.getSimilarBooks();
+        final similar = await repo.getSimilarBooks(category: 'Computers');
 
         expect(newest.isRight(), isTrue);
         newest.fold((failure) => fail('Expected Right, got $failure'), (books) {
@@ -58,12 +58,70 @@ void main() {
         expect(featured.isRight(), isTrue);
         expect(similar.isRight(), isTrue);
         expect(apiService.requestedEndpoints, <String>[
-          'volumes?Filtering=free-ebooks&Sorting=newest&q=subject:programming',
-          'volumes?Filtering=free-ebooks&q=programming',
-          'volumes?Filtering=free-ebooks&sorting=similar&q=programming',
+          'volumes?q=subject:programming&filter=free-ebooks&maxResults=20'
+              '&orderBy=newest',
+          'volumes?q=subject:programming&filter=free-ebooks&maxResults=20'
+              '&orderBy=relevance',
+          'volumes?q=subject:Computers&filter=free-ebooks&maxResults=20'
+              '&orderBy=relevance',
         ]);
       },
     );
+
+    test('category endpoints query the tapped subject', () async {
+      final apiService = _FakeApiService();
+      final repo = HomeRepoImpl(apiService);
+
+      await repo.getFeaturedBooks(category: 'fiction');
+      await repo.getNewestBooks(category: 'history');
+
+      expect(apiService.requestedEndpoints, <String>[
+        'volumes?q=subject:fiction&filter=free-ebooks&maxResults=20'
+            '&orderBy=relevance',
+        'volumes?q=subject:history&filter=free-ebooks&maxResults=20'
+            '&orderBy=newest',
+      ]);
+    });
+
+    test('similar books exclude the book itself', () async {
+      final apiService = _FakeApiService(
+        handler: (_) async => <String, dynamic>{
+          'items': <dynamic>[
+            _validBookJson('1', 'Book One'),
+            _validBookJson('2', 'Book Two'),
+          ],
+        },
+      );
+      final repo = HomeRepoImpl(apiService);
+
+      final result = await repo.getSimilarBooks(
+        category: 'Biography & Autobiography',
+        excludeId: '1',
+      );
+
+      result.fold((failure) => fail('Expected Right, got $failure'), (books) {
+        expect(books.length, 1);
+        expect(books.single.id, '2');
+      });
+      expect(
+        apiService.requestedEndpoints.single,
+        'volumes?q=subject:Biography+%26+Autobiography&filter=free-ebooks'
+        '&maxResults=20&orderBy=relevance',
+      );
+    });
+
+    test('search encodes the free-text query', () async {
+      final apiService = _FakeApiService();
+      final repo = HomeRepoImpl(apiService);
+
+      await repo.searchBooks('clean code & more');
+
+      expect(
+        apiService.requestedEndpoints.single,
+        'volumes?q=clean+code+%26+more&filter=free-ebooks&maxResults=20'
+        '&orderBy=relevance',
+      );
+    });
 
     test('returns empty list when data["items"] is null', () async {
       final apiService = _FakeApiService(

@@ -1,11 +1,13 @@
-import 'package:raff/core/utils/api_service.dart';
+import 'package:raff/core/services/api_service.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final getIt = GetIt.instance;
-void setupLocator() {
-  // Services
+
+void setupLocator(SharedPreferences preferences) {
+  getIt.registerSingleton<SharedPreferences>(preferences);
   getIt.registerSingleton<ApiService>(ApiService(Dio()));
   getIt.registerSingleton<HomeRepoImpl>(HomeRepoImpl(getIt.get<ApiService>()));
 }

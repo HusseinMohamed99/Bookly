@@ -52,3 +52,33 @@ class BookModel extends Equatable {
     return [kind, id, etag, selfLink, volumeInfo, saleInfo, accessInfo];
   }
 }
+
+/// Null-safe display helpers shared by every shelf.
+extension BookModelDisplay on BookModel {
+  String get displayTitle {
+    final title = volumeInfo.title?.trim();
+    return (title == null || title.isEmpty) ? '' : title;
+  }
+
+  String get displayAuthor {
+    final authors = volumeInfo.authors;
+    if (authors == null || authors.isEmpty) {
+      return '';
+    }
+    return authors.map((author) => author.toString()).join(', ');
+  }
+
+  String? get thumbnailUrl {
+    final thumbnail = volumeInfo.imageLinks?.thumbnail;
+    if (thumbnail != null && thumbnail.isNotEmpty) {
+      return thumbnail;
+    }
+    final smallThumbnail = volumeInfo.imageLinks?.smallThumbnail;
+    return (smallThumbnail == null || smallThumbnail.isEmpty)
+        ? null
+        : smallThumbnail;
+  }
+
+  /// Stable identity for favorites: API id, falling back to the title.
+  String get favoriteId => id ?? displayTitle;
+}

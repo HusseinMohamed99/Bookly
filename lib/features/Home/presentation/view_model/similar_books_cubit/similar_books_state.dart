@@ -5,19 +5,31 @@ abstract class SimilarBooksState extends Equatable {
   const SimilarBooksState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => <Object?>[];
 }
 
-final class SimilarBooksInitial extends SimilarBooksState {}
+final class SimilarBooksInitial extends SimilarBooksState {
+  const SimilarBooksInitial();
+}
 
-class SimilarBooksLoading extends SimilarBooksState {}
+class SimilarBooksLoading extends SimilarBooksState {
+  const SimilarBooksLoading();
+}
 
 class SimilarBooksLoaded extends SimilarBooksState {
-  final List<BookModel> books;
   const SimilarBooksLoaded(this.books);
+
+  final List<BookModel> books;
+
+  @override
+  List<Object?> get props => <Object?>[books];
 }
 
 class SimilarBooksError extends SimilarBooksState {
-  final String message;
   const SimilarBooksError(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => <Object?>[message];
 }

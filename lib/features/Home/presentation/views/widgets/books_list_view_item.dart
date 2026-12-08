@@ -1,82 +1,65 @@
-import 'package:raff/core/utils/app_router.dart';
-import 'package:raff/core/utils/font_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
-import 'package:raff/core/utils/value_manager.dart';
+import 'package:raff/core/localization/app_strings.dart';
+import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
+import 'package:raff/core/widgets/book_cover.dart';
+import 'package:raff/core/widgets/heart_button.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
-import 'package:raff/features/Home/presentation/views/widgets/book_rating.dart';
-import 'package:raff/features/Home/presentation/views/widgets/custom_book_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+/// One book row: cover, real title/author, heart. No fake rating or price.
 class BooksListViewItem extends StatelessWidget {
-  const BooksListViewItem({
-    super.key,
-    required this.screenWidth,
-    required this.screenHeight,
-    required this.bookModel,
-  });
+  const BooksListViewItem({super.key, required this.bookModel});
 
-  final double screenWidth;
-  final double screenHeight;
   final BookModel bookModel;
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        GoRouter.of(context).push(AppRouter.bookDetailsView, extra: bookModel);
-      },
-      child: SizedBox(
-        height: 150,
-        width: screenWidth,
+    final strings = AppStrings.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () =>
+          GoRouter.of(context)
+              .push(AppRouter.bookDetailsView, extra: bookModel),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
-          children: [
-            CustomBookImage(
-              imageUrl: bookModel.volumeInfo.imageLinks?.thumbnail ?? '',
+          children: <Widget>[
+            BookCover(
+              imageUrl: bookModel.thumbnailUrl,
+              title: bookModel.displayTitle,
+              width: 64,
+              height: 94,
             ),
-            const SizedBox(width: AppSize.s30),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: AppSize.s5),
+                children: <Widget>[
                   Text(
-                    bookModel.volumeInfo.title ?? '',
+                    bookModel.displayTitle.isEmpty
+                        ? strings.untitled
+                        : bookModel.displayTitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: StyleManager.textStyle20(
-                      fontFamily: FontConstant.sectraFamily,
+                    style: AppTextStyles.textStyle16(
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: AppSize.s3),
-                  Opacity(
-                    opacity: 0.7,
-                    child: Text(
-                      (bookModel.volumeInfo.authors?.isNotEmpty ?? false)
-                          ? bookModel.volumeInfo.authors!.first.toString()
-                          : '',
-                      style: StyleManager.textStyle14(
-                        fontWeight: FontWeightManager.medium,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSize.s3),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Text(
-                          'FREE €',
-                          style: StyleManager.textStyle20(
-                            fontWeight: FontWeightManager.bold,
-                          ),
-                        ),
-                        const Spacer(),
-                        const BookRating(rating: 0, count: 0),
-                      ],
-                    ),
+                  const SizedBox(height: 4),
+                  Text(
+                    bookModel.displayAuthor.isEmpty
+                        ? strings.unknownAuthor
+                        : bookModel.displayAuthor,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.textStyle14(color: AppColors.muted),
                   ),
                 ],
               ),
             ),
+            HeartButton(book: bookModel),
           ],
         ),
       ),

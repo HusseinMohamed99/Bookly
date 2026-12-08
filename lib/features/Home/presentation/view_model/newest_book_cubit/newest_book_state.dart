@@ -5,19 +5,31 @@ abstract class NewestBookState extends Equatable {
   const NewestBookState();
 
   @override
-  List<Object> get props => [];
+  List<Object?> get props => <Object?>[];
 }
 
-final class NewestBookInitial extends NewestBookState {}
+final class NewestBookInitial extends NewestBookState {
+  const NewestBookInitial();
+}
 
-class NewestBookLoading extends NewestBookState {}
+class NewestBookLoading extends NewestBookState {
+  const NewestBookLoading();
+}
 
 class NewestBookSuccess extends NewestBookState {
-  final List<BookModel> books;
   const NewestBookSuccess(this.books);
+
+  final List<BookModel> books;
+
+  @override
+  List<Object?> get props => <Object?>[books];
 }
 
 class NewestBookFailure extends NewestBookState {
-  final String message;
   const NewestBookFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => <Object?>[message];
 }

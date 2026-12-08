@@ -95,4 +95,20 @@ class AppStrings {
       _pick('مفيش كتب هنا لسه.', 'No books here yet.');
   String get removeFromShelf => _pick('شيله من رفّي', 'Remove from my shelf');
   String get changeStatus => _pick('غيّر الحالة', 'Change status');
+
+  // Remote Config gates (maintenance / force update).
+  String get maintenanceTitle =>
+      _pick('الرفّ بيترتّب دلوقتي', 'The shelf is being tidied up');
+  String get maintenanceBody => _pick(
+    'بنعمل صيانة سريعة على رفّ، ارجع كمان شوية وهتلاقي كل كتبك مكانها.',
+    'We are doing quick maintenance on Raff. '
+        'Come back in a little while — your books will be right here.',
+  );
+  String get forceUpdateTitle =>
+      _pick('في نسخة أحدث من رفّ', 'A newer Raff is waiting');
+  String get forceUpdateBody => _pick(
+    'النسخة اللي معاك بقت قديمة ومش مدعومة. حدّث التطبيق عشان تكمّل قراءة.',
+    'This version is no longer supported. '
+        'Please update the app to keep reading.',
+  );
 }

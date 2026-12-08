@@ -1,0 +1,82 @@
+# Raff — Android Fastlane lanes (lean).
+#
+# All configuration/secrets come from environment variables and are passed
+# to Flutter as --dart-define values; nothing secret is committed:
+#   GOOGLE_BOOKS_API_KEY, SENTRY_DSN, APP_ENV,
+#   FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_MESSAGING_SENDER_ID,
+#   FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET,
+#   FIREBASE_TOKEN (App Distribution CI token, beta lane only)
+#
+# Run from android/:  bundle exec fastlane build|beta|release
+# The release build is signed with the debug key until the owner adds a
+# real signing config (see android/app/build.gradle) — do not publish
+# these artifacts to Google Play as-is.
+
+default_platform(:android)
+
+# Build the --dart-define argument list from whatever env vars are set.
+# Absent vars are simply omitted; the app runs guarded without them.
+def dart_defines
+  names = %w[
+    GOOGLE_BOOKS_API_KEY
+    SENTRY_DSN
+    APP_ENV
+    FIREBASE_API_KEY
+    FIREBASE_APP_ID
+    FIREBASE_MESSAGING_SENDER_ID
+    FIREBASE_PROJECT_ID
+    FIREBASE_STORAGE_BUCKET
+  ]
+  names.filter_map do |name|
+    value = ENV[name]
+    "--dart-define=#{name}=#{value}" unless value.nil? || value.empty?
+  end.join(" ")
+end
+
+def flutter_build(target)
+  root = File.expand_path("../..", __dir__)
+  sh("cd #{root} && flutter pub get")
+  sh("cd #{root} && python3 tool/generate_icons.py")
+  sh("cd #{root} && flutter build #{target} --release #{dart_defines}".strip)
+end
+
+platform :android do
+  desc "Build a release APK (debug-signed until owner signing is added)"
+  lane :build do
+    flutter_build("apk")
+    UI.success("APK: build/app/outputs/flutter-apk/app-release.apk")
+  end
+
+  desc "Build + upload to Firebase App Distribution (guarded by env)"
+  lane :beta do
+    if ENV["FIREBASE_APP_ID"].nil? || ENV["FIREBASE_APP_ID"].empty? ||
+       ENV["FIREBASE_TOKEN"].nil? || ENV["FIREBASE_TOKEN"].empty?
+      UI.important(
+        "Skipping Firebase App Distribution: set FIREBASE_APP_ID and " \
+        "FIREBASE_TOKEN (and register the Android app in Firebase first).",
+      )
+      next
+    end
+    flutter_build("apk")
+    root = File.expand_path("../..", __dir__)
+    firebase_app_distribution(
+      app: ENV["FIREBASE_APP_ID"],
+      firebase_cli_token: ENV["FIREBASE_TOKEN"],
+      android_artifact_path:
+        "#{root}/build/app/outputs/flutter-apk/app-release.apk",
+      android_artifact_type: "APK",
+      release_notes: ENV["RELEASE_NOTES"] || "Raff beta build",
+    )
+  end
+
+  desc "Build release APK + App Bundle; no store upload without credentials"
+  lane :release do
+    flutter_build("apk")
+    flutter_build("appbundle")
+    UI.important(
+      "Artifacts built. No store upload performed: add a real signing " \
+      "config + GOOGLE_PLAY_JSON_KEY_PATH, then upload the .aab from " \
+      "build/app/outputs/bundle/release/ (or wire up `upload_to_play_store`).",
+    )
+  end
+end

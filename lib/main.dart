@@ -2,7 +2,11 @@ import 'package:raff/bloc_observer.dart';
 import 'package:raff/core/localization/app_strings.dart';
 import 'package:raff/core/localization/locale_cubit.dart';
 import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/core/services/firebase_service.dart';
+import 'package:raff/core/services/remote_config_snapshot.dart';
+import 'package:raff/core/services/sentry_service.dart';
 import 'package:raff/core/services/service_locator.dart';
+import 'package:raff/core/widgets/app_gate.dart';
 import 'package:raff/core/theme/app_theme.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_cubit.dart';
@@ -19,11 +23,22 @@ Future<void> main() async {
   final preferences = await SharedPreferences.getInstance();
   setupLocator(preferences);
   Bloc.observer = MyBlocObserver();
-  runApp(const MyApp());
+  // Guarded: no-ops (returning false) when the FIREBASE_* dart-defines are
+  // absent or initialization fails; the app runs on Remote Config defaults.
+  final firebaseService = getIt.get<FirebaseService>();
+  await firebaseService.init();
+  // Guarded: runs the app directly when SENTRY_DSN is absent.
+  await SentryService.runGuarded(
+    () => runApp(MyApp(firebaseService: firebaseService)),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.firebaseService});
+
+  /// Optional so tests/previews can pump the app without Firebase; the
+  /// gate then stays on Remote Config defaults and never blocks.
+  final FirebaseService? firebaseService;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +76,24 @@ class MyApp extends StatelessWidget {
               GlobalCupertinoLocalizations.delegate,
             ],
             theme: AppTheme.dark,
+            builder: (context, child) {
+              final service = firebaseService;
+              final app = child ?? const SizedBox.shrink();
+              if (service == null) {
+                return AppGate(
+                  snapshot: RemoteConfigSnapshot.defaults,
+                  child: app,
+                );
+              }
+              return StreamBuilder<RemoteConfigSnapshot>(
+                stream: service.snapshots,
+                initialData: service.currentSnapshot,
+                builder: (context, snapshot) => AppGate(
+                  snapshot: snapshot.data ?? RemoteConfigSnapshot.defaults,
+                  child: app,
+                ),
+              );
+            },
           );
         },
       ),

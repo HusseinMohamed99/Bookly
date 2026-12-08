@@ -1,4 +1,5 @@
 import 'package:raff/core/services/api_service.dart';
+import 'package:raff/core/services/firebase_service.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
@@ -9,5 +10,6 @@ final getIt = GetIt.instance;
 void setupLocator(SharedPreferences preferences) {
   getIt.registerSingleton<SharedPreferences>(preferences);
   getIt.registerSingleton<ApiService>(ApiService(Dio()));
+  getIt.registerSingleton<FirebaseService>(FirebaseService());
   getIt.registerSingleton<HomeRepoImpl>(HomeRepoImpl(getIt.get<ApiService>()));
 }

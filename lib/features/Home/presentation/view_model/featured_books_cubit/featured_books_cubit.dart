@@ -1,5 +1,5 @@
-import 'package:bookly/features/Home/data/models/repos/home_repo.dart';
-import 'package:bookly/features/Home/presentation/view_model/featured_books_cubit/featured_books_state.dart';
+import 'package:raff/features/Home/data/models/repos/home_repo.dart';
+import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

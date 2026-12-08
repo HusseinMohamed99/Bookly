@@ -1,6 +1,6 @@
-import 'package:bookly/core/utils/image_assets.dart';
-import 'package:bookly/core/utils/style_manager.dart';
-import 'package:bookly/core/utils/value_manager.dart';
+import 'package:raff/core/utils/image_assets.dart';
+import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/utils/value_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 

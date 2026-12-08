@@ -1,9 +1,9 @@
-import 'package:bookly/core/utils/value_manager.dart';
-import 'package:bookly/core/widgets/custom_error_widget.dart';
-import 'package:bookly/core/widgets/loading_indicator.dart';
-import 'package:bookly/features/Home/presentation/view_model/newest_book_cubit/newest_book_cubit.dart';
-import 'package:bookly/features/Home/presentation/view_model/newest_book_cubit/newest_book_state.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/books_list_view_item.dart';
+import 'package:raff/core/utils/value_manager.dart';
+import 'package:raff/core/widgets/custom_error_widget.dart';
+import 'package:raff/core/widgets/loading_indicator.dart';
+import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_cubit.dart';
+import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_state.dart';
+import 'package:raff/features/Home/presentation/views/widgets/books_list_view_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

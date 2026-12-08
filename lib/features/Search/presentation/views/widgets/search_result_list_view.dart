@@ -1,4 +1,4 @@
-import 'package:bookly/core/utils/value_manager.dart';
+import 'package:raff/core/utils/value_manager.dart';
 import 'package:flutter/material.dart';
 
 class SearchResultListView extends StatelessWidget {

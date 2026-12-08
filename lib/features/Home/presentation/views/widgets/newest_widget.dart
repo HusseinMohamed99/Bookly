@@ -1,6 +1,6 @@
-import 'package:bookly/core/utils/app_string.dart';
-import 'package:bookly/core/utils/style_manager.dart';
-import 'package:bookly/core/utils/value_manager.dart';
+import 'package:raff/core/utils/app_string.dart';
+import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/utils/value_manager.dart';
 import 'package:flutter/material.dart';
 
 class NewestText extends StatelessWidget {

@@ -1,8 +1,8 @@
-import 'package:bookly/core/utils/value_manager.dart';
-import 'package:bookly/features/Home/data/models/book_model/book_model.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/books_view_details_section.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/custom_book_details_app_bar.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/similar_books_section.dart';
+import 'package:raff/core/utils/value_manager.dart';
+import 'package:raff/features/Home/data/models/book_model/book_model.dart';
+import 'package:raff/features/Home/presentation/views/widgets/books_view_details_section.dart';
+import 'package:raff/features/Home/presentation/views/widgets/custom_book_details_app_bar.dart';
+import 'package:raff/features/Home/presentation/views/widgets/similar_books_section.dart';
 import 'package:flutter/material.dart';
 
 class BookDetailsViewBody extends StatelessWidget {

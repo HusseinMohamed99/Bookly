@@ -1,4 +1,4 @@
-import 'package:bookly/features/Home/data/models/book_model/book_model.dart';
+import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class NewestBookState extends Equatable {

@@ -1,11 +1,11 @@
-import 'package:bookly/bloc_observer.dart';
-import 'package:bookly/core/utils/app_router.dart';
-import 'package:bookly/core/utils/app_string.dart';
-import 'package:bookly/core/utils/color_manager.dart';
-import 'package:bookly/core/utils/service_locator.dart';
-import 'package:bookly/features/Home/data/models/repos/home_repo_impl.dart';
-import 'package:bookly/features/Home/presentation/view_model/featured_books_cubit/featured_books_cubit.dart';
-import 'package:bookly/features/Home/presentation/view_model/newest_book_cubit/newest_book_cubit.dart';
+import 'package:raff/bloc_observer.dart';
+import 'package:raff/core/utils/app_router.dart';
+import 'package:raff/core/utils/app_string.dart';
+import 'package:raff/core/utils/color_manager.dart';
+import 'package:raff/core/utils/service_locator.dart';
+import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
+import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_cubit.dart';
+import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

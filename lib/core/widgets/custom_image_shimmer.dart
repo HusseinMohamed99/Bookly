@@ -1,4 +1,4 @@
-import 'package:bookly/core/utils/color_manager.dart';
+import 'package:raff/core/utils/color_manager.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';

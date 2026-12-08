@@ -1,5 +1,5 @@
 class AppString {
-  static const String appName = "Bookly";
+  static const String appName = "Raff";
   static const String splashTitle = "Read Free Books";
   static const String newest = "Newest";
   static const String preview = "Preview";

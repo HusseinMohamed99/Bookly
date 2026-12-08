@@ -1,10 +1,10 @@
-import 'package:bookly/core/utils/app_router.dart';
-import 'package:bookly/core/utils/font_manager.dart';
-import 'package:bookly/core/utils/style_manager.dart';
-import 'package:bookly/core/utils/value_manager.dart';
-import 'package:bookly/features/Home/data/models/book_model/book_model.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/book_rating.dart';
-import 'package:bookly/features/Home/presentation/views/widgets/custom_book_image.dart';
+import 'package:raff/core/utils/app_router.dart';
+import 'package:raff/core/utils/font_manager.dart';
+import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/utils/value_manager.dart';
+import 'package:raff/features/Home/data/models/book_model/book_model.dart';
+import 'package:raff/features/Home/presentation/views/widgets/book_rating.dart';
+import 'package:raff/features/Home/presentation/views/widgets/custom_book_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

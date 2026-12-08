@@ -142,3 +142,64 @@ web UI** (copy the contents from `tool/ci-workflows/`).
 3. Upload the workflow files to `.github/workflows/` via the web UI and
    add the repository secrets.
 4. Add a real Android signing config before any store submission.
+
+## Release prep (Stage 5, local — not yet published)
+
+Version stays `2.2.0+4`. Nothing here is committed/pushed by the prep
+itself; the owner reviews, commits, and publishes.
+
+### Android toolchain
+
+Migrated from Groovy to the Kotlin-DSL plugins style of the current
+Flutter template (`settings.gradle.kts`, `build.gradle.kts`,
+`app/build.gradle.kts`):
+
+| Component | Before | After |
+| --- | --- | --- |
+| Android Gradle Plugin | 7.3.0 (buildscript classpath) | 8.11.1 (plugins DSL) |
+| Kotlin | 1.7.10 | 2.2.20 |
+| Gradle wrapper | 8.3 | 8.14 |
+| Java / Kotlin JVM target | 1.8 | 17 |
+| compileSdk / minSdk / targetSdk | `flutter.*Version` (old names) | `flutter.compileSdkVersion` / `flutter.minSdkVersion` / `flutter.targetSdkVersion` (Flutter defaults; minSdk 24 = Android 7.0 on the prep SDK) |
+| Jetifier | `android.enableJetifier=true` | removed (obsolete) |
+
+`applicationId`/`namespace` remain `com.hsmsoftware.raff`. The release
+build is still **debug-signed** (honest TODO in `app/build.gradle.kts`)
+until the owner adds a real signing config.
+
+Note: the prep machine's Flutter 3.50.2 template defaults to AGP 9.3.1 /
+Kotlin 2.4.20 / Gradle 9.5.0; the versions above were deliberately kept
+in the AGP 8.x / Gradle 8.x line for compatibility with the owner's
+Flutter 3.47.7. Revisit when the owner upgrades Flutter.
+
+### APK measure attempt (honest result)
+
+A release APK build was attempted on the prep machine (Temurin JDK
+17.0.21.1 + Android SDK platform 36 / build-tools 36.0.0 / NDK
+28.2.13676358 installed locally, icons generated, no dart-defines) but
+**did not complete in that environment**: the Gradle wrapper download
+fails through the machine's proxy (`SSLException: Unsupported or
+unrecognized SSL message`), and with Gradle 8.14 seeded manually the
+Gradle daemon socket is corrupted there (`Could not receive a message
+from the daemon … Unexpected type tag 109`, reproduced on an empty
+project). So: **no APK size is claimed**, the app was **not** run on an
+emulator or a real device in this stage, and the landing size row stays
+«قيد القياس» until a build succeeds. Generated binary icons were
+reverted after the attempt.
+
+Owner/Mac next steps: `python3 tool/generate_icons.py`, then
+`flutter build apk --release --dart-define=GOOGLE_BOOKS_API_KEY=…`,
+install/run on a real device (main screens, no crashes), measure the
+APK, fill the landing size/date, capture real screenshots (see
+`docs/README-slots.md`), add real signing before any store submission,
+and only then publish a GitHub Release and swap “Coming soon” for the
+official link.
+
+### Landing page (`docs/`)
+
+`docs/index.html` + circular `docs/favicon.svg` (Arabic-first with an
+English section, version 2.2.0, “Coming soon” download, «لا توجد
+تقييمات بعد», marked screenshot slots, honest «بكل وضوح» including the
+debug-signed disclosure). Publish via GitHub repo → Settings → Pages →
+deploy from branch `master`, folder `/docs`. Replace the screenshot
+slots and fill size/date first — see `docs/README-slots.md`.

@@ -1,6 +1,6 @@
 # Raff — رفّ | كتب مجانية
 
-Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.1.0+3`.
+Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.2.0+4`.
 
 ## Current Features
 
@@ -29,6 +29,7 @@ the platform default family is used until they are added.
 - **Dependency Injection**: `get_it`
 - **Local Storage**: `shared_preferences`
 - **UI & Utilities**: `cached_network_image`, `flutter_svg`, `shimmer`, `url_launcher`, `flutter_localizations` (SDK)
+- **Infra (guarded, dart-define only)**: `firebase_core`, `firebase_remote_config`, `sentry_flutter`
 
 ## Getting Started
 
@@ -72,3 +73,72 @@ dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test
 ```
+
+## Infrastructure (Firebase / Sentry / Fastlane / CI)
+
+Everything in this section is **guarded**: with no configuration the app
+runs fully offline-first — Firebase/Remote Config and Sentry stay disabled
+and nothing blocks the user. Configuration is passed **only** via
+`--dart-define`; no secret, `google-services.json`, or
+`GoogleService-Info.plist` is ever committed.
+
+### Dart-defines (names only)
+
+| Define | Purpose |
+| --- | --- |
+| `GOOGLE_BOOKS_API_KEY` | Google Books API key (feed/search) |
+| `SENTRY_DSN` | Enables Sentry crash reporting (no PII, low sample rate) |
+| `APP_ENV` | Sentry environment (default `production`) |
+| `FIREBASE_API_KEY` | Firebase options (with the three below) |
+| `FIREBASE_APP_ID` | Firebase app id — **pending**: register the Android/iOS apps for `com.hsmsoftware.raff` in the Firebase project first |
+| `FIREBASE_MESSAGING_SENDER_ID` | Firebase sender id |
+| `FIREBASE_PROJECT_ID` | Firebase project id (default `raff-cc603`; not a secret) |
+| `FIREBASE_STORAGE_BUCKET` | Optional; only needed for Firebase Storage |
+
+Remote Config parameters (all optional, safe in-app defaults):
+`latest_version`, `min_supported_version`, `force_update_enabled`,
+`maintenance_mode`, `maintenance_message_ar`, `maintenance_message_en`.
+Maintenance mode shows a bilingual blocking screen; a forced update
+blocks only when `force_update_enabled` is true **and** the running
+version is below `min_supported_version`.
+
+### Fastlane
+
+```bash
+cd android && bundle install && bundle exec fastlane build   # release APK
+cd android && bundle exec fastlane beta    # + Firebase App Distribution
+cd android && bundle exec fastlane release # APK + App Bundle, no upload
+cd ios && bundle install && bundle exec fastlane build       # unsigned iOS
+```
+
+Lanes read the defines above from the environment. `beta` skips cleanly
+unless `FIREBASE_APP_ID` + `FIREBASE_TOKEN` are set; iOS `beta`/`release`
+are placeholders until an Apple Developer account exists. The Android
+release build is **debug-signed** until the owner adds a real signing
+config — do not publish it to Google Play as-is.
+
+### CI / Release workflows
+
+Canonical copies live in `tool/ci-workflows/` (`ci.yml`, `release.yml`)
+so they are part of repo history; the live copies belong in
+`.github/workflows/`. The GitHub connector cannot write workflow files,
+so **the owner uploads/updates `.github/workflows/*.yml` via the GitHub
+web UI** (copy the contents from `tool/ci-workflows/`).
+
+- `ci.yml` — Linux, concurrency-cancelled, docs-only changes ignored:
+  format/analyze/test, then a debug APK build (icons generated, no
+  dart-defines) uploaded as an artifact.
+- `release.yml` — on `v*` tags or manual dispatch: release APK built
+  with dart-defines from repository secrets (same names as above;
+  absent secrets are omitted), uploaded as an artifact and published
+  to a GitHub Release via the `gh` CLI.
+
+### Pending owner setup
+
+1. Register the Android (and later iOS) app `com.hsmsoftware.raff` in
+   Firebase, then supply `FIREBASE_API_KEY` / `FIREBASE_APP_ID` /
+   `FIREBASE_MESSAGING_SENDER_ID` as defines/secrets.
+2. Create the Sentry project and supply `SENTRY_DSN`.
+3. Upload the workflow files to `.github/workflows/` via the web UI and
+   add the repository secrets.
+4. Add a real Android signing config before any store submission.

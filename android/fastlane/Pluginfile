@@ -1,0 +1,4 @@
+# Firebase App Distribution (used by the guarded `beta` lane only).
+# `bundle install` in android/ fetches it; the lane skips cleanly when the
+# FIREBASE_APP_ID / FIREBASE_TOKEN env vars are absent.
+gem "fastlane-plugin-firebase_app_distribution"

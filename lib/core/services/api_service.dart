@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:raff/core/services/app_config.dart';
 
 class MissingApiKeyException implements Exception {
   const MissingApiKeyException([
@@ -13,9 +14,7 @@ class MissingApiKeyException implements Exception {
 
 class ApiService {
   static const String _baseUrl = 'https://www.googleapis.com/books/v1/';
-  static const String _envApiKey = String.fromEnvironment(
-    'GOOGLE_BOOKS_API_KEY',
-  );
+  static const String _envApiKey = AppConfig.googleBooksApiKey;
 
   final Dio _dio;
   final String _apiKey;

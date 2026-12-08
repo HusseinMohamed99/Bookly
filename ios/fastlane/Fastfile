@@ -1,0 +1,74 @@
+# Raff — iOS Fastlane lanes (lean).
+#
+# There is no Apple Developer account yet, so `build` produces an unsigned
+# release build for verification only, and `beta`/`release` are guarded
+# placeholders that explain what the owner must set up first. Secrets, when
+# they exist, come from the environment as --dart-define values (same names
+# as the Android Fastfile); nothing secret is committed.
+#
+# Run from ios/ on macOS:  bundle exec fastlane build|beta|release
+
+default_platform(:ios)
+
+def dart_defines
+  names = %w[
+    GOOGLE_BOOKS_API_KEY
+    SENTRY_DSN
+    APP_ENV
+    FIREBASE_API_KEY
+    FIREBASE_APP_ID
+    FIREBASE_MESSAGING_SENDER_ID
+    FIREBASE_PROJECT_ID
+    FIREBASE_STORAGE_BUCKET
+  ]
+  names.filter_map do |name|
+    value = ENV[name]
+    "--dart-define=#{name}=#{value}" unless value.nil? || value.empty?
+  end.join(" ")
+end
+
+platform :ios do
+  desc "Build an unsigned release iOS app (verification only, no signing)"
+  lane :build do
+    root = File.expand_path("../..", __dir__)
+    sh("cd #{root} && flutter pub get")
+    sh("cd #{root} && python3 tool/generate_icons.py")
+    sh(
+      "cd #{root} && flutter build ios --release --no-codesign " \
+      "#{dart_defines}".strip,
+    )
+    UI.success("Unsigned build: build/ios/iphoneos/Runner.app")
+  end
+
+  desc "TestFlight beta (placeholder until an Apple account exists)"
+  lane :beta do
+    if ENV["APPLE_ID"].nil? || ENV["APPLE_ID"].empty?
+      UI.important(
+        "Skipping TestFlight: no Apple Developer account configured. " \
+        "Set APPLE_ID/APPLE_TEAM_ID and signing (match or manual), then " \
+        "wire up build_app + upload_to_testflight here.",
+      )
+      next
+    end
+    UI.user_error!(
+      "APPLE_ID is set but signing/TestFlight upload is not wired up yet; " \
+      "finish the setup noted in this lane first.",
+    )
+  end
+
+  desc "App Store release (placeholder until an Apple account exists)"
+  lane :release do
+    if ENV["APPLE_ID"].nil? || ENV["APPLE_ID"].empty?
+      UI.important(
+        "Skipping App Store release: no Apple Developer account " \
+        "configured. Set APPLE_ID/APPLE_TEAM_ID and signing, then wire " \
+        "up build_app + upload_to_app_store here.",
+      )
+      next
+    end
+    UI.user_error!(
+      "APPLE_ID is set but signing/App Store upload is not wired up yet; " \
+      "finish the setup noted in this lane first.",
+    )
+  end
+end

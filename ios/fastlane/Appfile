@@ -1,0 +1,6 @@
+# Raff — iOS. No Apple Developer account yet; apple_id stays an env
+# placeholder until signing/TestFlight are set up by the owner.
+app_identifier("com.hsmsoftware.raff")
+apple_id(ENV["APPLE_ID"]) if ENV["APPLE_ID"]
+itc_team_id(ENV["ITC_TEAM_ID"]) if ENV["ITC_TEAM_ID"]
+team_id(ENV["APPLE_TEAM_ID"]) if ENV["APPLE_TEAM_ID"]

@@ -11,9 +11,8 @@ class SearchCubit extends Cubit<SearchState> {
   SearchCubit(
     this._homeRepo,
     this._preferences, {
-    Duration debounceDuration = const Duration(milliseconds: 600),
-  }) : _debounceDuration = debounceDuration,
-       super(
+    this._debounceDuration = const Duration(milliseconds: 600),
+  }) : super(
          SearchInitial(
            _preferences.getStringList(recentSearchesKey) ?? const <String>[],
          ),

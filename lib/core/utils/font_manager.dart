@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
+/// Font families are deferred: Alexandria (UI) and Amiri (headings) are
+/// binary assets the owner adds later. Until then the platform default
+/// family renders both Arabic and English.
 class FontConstant {
-  static const String sectraFamily = "Sectra";
-  static const String fontFamily = "Montserrat";
+  static const String? fontFamily = null;
 }
 
 class FontWeightManager {
-  /// Font Weight
-
   static const FontWeight thin = FontWeight.w100;
   static const FontWeight extraLight = FontWeight.w200;
   static const FontWeight light = FontWeight.w300;

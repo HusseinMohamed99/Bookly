@@ -1,32 +1,69 @@
+import 'package:raff/core/localization/app_strings.dart';
+import 'package:raff/core/utils/color_manager.dart';
 import 'package:raff/core/utils/style_manager.dart';
-import 'package:raff/core/utils/value_manager.dart';
+import 'package:raff/features/Home/presentation/views/widgets/custom_app_bar.dart';
+import 'package:raff/features/Search/presentation/view_model/search_cubit/search_cubit.dart';
 import 'package:raff/features/Search/presentation/views/widgets/custom_search_text_field.dart';
 import 'package:raff/features/Search/presentation/views/widgets/search_result_list_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class SearchViewBody extends StatelessWidget {
+class SearchViewBody extends StatefulWidget {
   const SearchViewBody({super.key});
 
   @override
+  State<SearchViewBody> createState() => _SearchViewBodyState();
+}
+
+class _SearchViewBodyState extends State<SearchViewBody> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _runSearch(String query) {
+    _controller.text = query;
+    _controller.selection = TextSelection.collapsed(offset: query.length);
+    context.read<SearchCubit>().search(query);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.sizeOf(context).width;
-    final double screenHeight = MediaQuery.sizeOf(context).height;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppPadding.p30),
-      child: CustomScrollView(
-        slivers: [
-          const SliverToBoxAdapter(child: CustomSearchTextField()),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSize.s20)),
-          SliverToBoxAdapter(
-            child: Text('Search Result', style: StyleManager.textStyle18()),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSize.s20)),
-          SearchResultListView(
-            screenWidth: screenWidth,
-            screenHeight: screenHeight,
-          ),
-        ],
-      ),
+    final strings = AppStrings.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      children: <Widget>[
+        const CustomAppBar(),
+        const SizedBox(height: 22),
+        Text(
+          strings.searchTitle,
+          style: StyleManager.textStyle30(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          strings.searchSubtitle,
+          style: StyleManager.textStyle16(color: ColorManager.muted),
+        ),
+        const SizedBox(height: 20),
+        CustomSearchTextField(
+          controller: _controller,
+          onChanged: (query) {
+            setState(() {});
+            context.read<SearchCubit>().onQueryChanged(query);
+          },
+          onSubmitted: (query) => context.read<SearchCubit>().search(query),
+          onClear: () {
+            _controller.clear();
+            setState(() {});
+            context.read<SearchCubit>().onQueryChanged('');
+          },
+        ),
+        const SizedBox(height: 24),
+        SearchResultListView(onRecentTap: _runSearch),
+      ],
     );
   }
 }

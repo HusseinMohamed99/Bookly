@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BookDetailsView extends StatefulWidget {
   const BookDetailsView({super.key, required this.bookModel});
+
   final BookModel bookModel;
 
   @override
@@ -15,20 +16,30 @@ class BookDetailsView extends StatefulWidget {
 class _BookDetailsViewState extends State<BookDetailsView> {
   @override
   void initState() {
+    super.initState();
+    _loadSimilar();
+  }
+
+  void _loadSimilar() {
     final categories = widget.bookModel.volumeInfo.categories;
     final category = (categories != null && categories.isNotEmpty)
         ? categories.first
-        : '';
-    BlocProvider.of<SimilarBooksCubit>(context)
-        .getSimilarBooks(category: category);
-
-    super.initState();
+        : null;
+    context.read<SimilarBooksCubit>().getSimilarBooks(
+      category: category,
+      excludeId: widget.bookModel.id,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(child: BookDetailsViewBody(bookModel: widget.bookModel)),
+      body: SafeArea(
+        child: BookDetailsViewBody(
+          bookModel: widget.bookModel,
+          onRetrySimilar: _loadSimilar,
+        ),
+      ),
     );
   }
 }

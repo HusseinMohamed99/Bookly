@@ -80,10 +80,8 @@ class AppStrings {
 
   // My shelf (library).
   String get shelfTitle => _pick('رفّي', 'My Shelf');
-  String get shelfSubtitle => _pick(
-    'مكتبتك المحفوظة على جهازك',
-    'Your library, saved on this device',
-  );
+  String get shelfSubtitle =>
+      _pick('مكتبتك المحفوظة على جهازك', 'Your library, saved on this device');
   String get statusShelf => _pick('على رفّي', 'On my shelf');
   String get statusReading => _pick('بقراه دلوقتي', 'Reading now');
   String get statusFinished => _pick('خلّصته', 'Finished');
@@ -93,10 +91,8 @@ class AppStrings {
     'Your shelf is still empty. Tap the heart next to any book and it will '
         'come stand here.',
   );
-  String get shelfFilterEmpty => _pick(
-    'مفيش كتب هنا لسه.',
-    'No books here yet.',
-  );
+  String get shelfFilterEmpty =>
+      _pick('مفيش كتب هنا لسه.', 'No books here yet.');
   String get removeFromShelf => _pick('شيله من رفّي', 'Remove from my shelf');
   String get changeStatus => _pick('غيّر الحالة', 'Change status');
 }

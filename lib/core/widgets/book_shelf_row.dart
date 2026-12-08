@@ -1,7 +1,7 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/app_router.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
@@ -36,9 +36,9 @@ class BookShelfRow extends StatelessWidget {
                 height: 164,
               );
               return GestureDetector(
-                onTap: () => GoRouter.of(
-                  context,
-                ).push(AppRouter.bookDetailsView, extra: book),
+                onTap: () =>
+                    GoRouter.of(context)
+                        .push(AppRouter.bookDetailsView, extra: book),
                 child: SizedBox(
                   width: 112,
                   child: Column(
@@ -58,7 +58,7 @@ class BookShelfRow extends StatelessWidget {
                             : book.displayTitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: StyleManager.textStyle14(
+                        style: AppTextStyles.textStyle14(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -67,8 +67,8 @@ class BookShelfRow extends StatelessWidget {
                           book.displayAuthor,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: StyleManager.textStyle14(
-                            color: ColorManager.muted,
+                          style: AppTextStyles.textStyle14(
+                            color: AppColors.muted,
                           ),
                         ),
                     ],

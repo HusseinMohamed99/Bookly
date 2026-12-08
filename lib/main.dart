@@ -1,9 +1,9 @@
 import 'package:raff/bloc_observer.dart';
 import 'package:raff/core/localization/app_strings.dart';
 import 'package:raff/core/localization/locale_cubit.dart';
-import 'package:raff/core/utils/app_router.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/service_locator.dart';
+import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/core/services/service_locator.dart';
+import 'package:raff/core/theme/app_theme.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_cubit.dart';
 import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_cubit.dart';
@@ -35,8 +35,7 @@ class MyApp extends StatelessWidget {
           create: (context) => LocaleCubit(preferences),
         ),
         BlocProvider<FeaturedBooksCubit>(
-          create: (context) =>
-              FeaturedBooksCubit(homeRepo)..getFeaturedBooks(),
+          create: (context) => FeaturedBooksCubit(homeRepo)..getFeaturedBooks(),
         ),
         BlocProvider<NewestBookCubit>(
           create: (context) => NewestBookCubit(homeRepo)..getNewestBooks(),
@@ -61,52 +60,9 @@ class MyApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            theme: _nightShelfTheme(),
+            theme: AppTheme.dark,
           );
         },
-      ),
-    );
-  }
-
-  ThemeData _nightShelfTheme() {
-    // Alexandria/Amiri are deferred binary assets; the platform default
-    // family is used until the owner adds the font files.
-    const colorScheme = ColorScheme.dark(
-      primary: ColorManager.coral,
-      onPrimary: ColorManager.navy,
-      secondary: ColorManager.amber,
-      onSecondary: ColorManager.navy,
-      surface: ColorManager.navyLight,
-      onSurface: ColorManager.cream,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: ColorManager.navy,
-      textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: ColorManager.cream),
-        bodyMedium: TextStyle(color: ColorManager.cream),
-        bodySmall: TextStyle(color: ColorManager.muted),
-        titleLarge: TextStyle(color: ColorManager.cream),
-        titleMedium: TextStyle(color: ColorManager.cream),
-        labelLarge: TextStyle(color: ColorManager.cream),
-      ),
-      navigationBarTheme: const NavigationBarThemeData(
-        backgroundColor: ColorManager.navyLight,
-        indicatorColor: ColorManager.coral,
-        labelTextStyle: WidgetStatePropertyAll<TextStyle>(
-          TextStyle(color: ColorManager.cream, fontWeight: FontWeight.w700),
-        ),
-        iconTheme: WidgetStatePropertyAll<IconThemeData>(
-          IconThemeData(color: ColorManager.cream),
-        ),
-      ),
-      chipTheme: const ChipThemeData(
-        backgroundColor: ColorManager.navyCard,
-        selectedColor: ColorManager.coral,
-        labelStyle: TextStyle(color: ColorManager.cream),
-        side: BorderSide(color: ColorManager.wood),
       ),
     );
   }

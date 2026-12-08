@@ -5,9 +5,7 @@ import 'package:dartz/dartz.dart';
 abstract class HomeRepo {
   /// Free ebooks for a `subject:` [category] (default shelf when null),
   /// ordered by relevance.
-  Future<Either<Failure, List<BookModel>>> getFeaturedBooks({
-    String? category,
-  });
+  Future<Either<Failure, List<BookModel>>> getFeaturedBooks({String? category});
 
   /// Free ebooks for a `subject:` [category] (default shelf when null),
   /// ordered newest first.

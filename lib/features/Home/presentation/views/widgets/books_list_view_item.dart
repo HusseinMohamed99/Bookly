@@ -1,7 +1,7 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/app_router.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/core/widgets/heart_button.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
@@ -19,9 +19,9 @@ class BooksListViewItem extends StatelessWidget {
     final strings = AppStrings.of(context);
     return InkWell(
       borderRadius: BorderRadius.circular(14),
-      onTap: () => GoRouter.of(
-        context,
-      ).push(AppRouter.bookDetailsView, extra: bookModel),
+      onTap: () =>
+          GoRouter.of(context)
+              .push(AppRouter.bookDetailsView, extra: bookModel),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
@@ -43,7 +43,7 @@ class BooksListViewItem extends StatelessWidget {
                         : bookModel.displayTitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: StyleManager.textStyle16(
+                    style: AppTextStyles.textStyle16(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -54,9 +54,7 @@ class BooksListViewItem extends StatelessWidget {
                         : bookModel.displayAuthor,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: StyleManager.textStyle14(
-                      color: ColorManager.muted,
-                    ),
+                    style: AppTextStyles.textStyle14(color: AppColors.muted),
                   ),
                 ],
               ),

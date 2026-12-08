@@ -1,4 +1,4 @@
-import 'package:raff/core/utils/color_manager.dart';
+import 'package:raff/core/theme/app_colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
@@ -34,13 +34,13 @@ class BookCover extends StatelessWidget {
             height: height,
             fit: BoxFit.cover,
             placeholder: (context, url) => Shimmer.fromColors(
-              baseColor: ColorManager.navyCard,
-              highlightColor: ColorManager.navyLight,
+              baseColor: AppColors.navyCard,
+              highlightColor: AppColors.navyLight,
               child: Container(
                 width: width,
                 height: height,
                 decoration: BoxDecoration(
-                  color: ColorManager.navyCard,
+                  color: AppColors.navyCard,
                   borderRadius: BorderRadius.circular(radius),
                 ),
               ),
@@ -69,7 +69,7 @@ class _CoverFallback extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[ColorManager.navyCard, ColorManager.navyLight],
+          colors: <Color>[AppColors.navyCard, AppColors.navyLight],
         ),
         borderRadius: BorderRadius.circular(radius),
       ),
@@ -82,14 +82,14 @@ class _CoverFallback extends StatelessWidget {
                 children: <Widget>[
                   const Icon(
                     Icons.menu_book_rounded,
-                    color: ColorManager.amber,
+                    color: AppColors.amber,
                     size: 28,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     initial,
                     style: const TextStyle(
-                      color: ColorManager.cream,
+                      color: AppColors.cream,
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                     ),
@@ -102,7 +102,7 @@ class _CoverFallback extends StatelessWidget {
             height: 8,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: <Color>[ColorManager.wood, ColorManager.woodDark],
+                colors: <Color>[AppColors.wood, AppColors.woodDark],
               ),
             ),
           ),

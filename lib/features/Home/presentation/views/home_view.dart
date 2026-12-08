@@ -1,5 +1,5 @@
-import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/color_manager.dart';
+import 'package:raff/core/extensions/context_extensions.dart';
+import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/features/Home/presentation/views/widgets/home_view_body.dart';
 import 'package:raff/features/Library/presentation/views/library_view.dart';
 import 'package:raff/features/Search/presentation/views/widgets/search_view_body.dart';
@@ -20,7 +20,7 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
+    final strings = context.strings;
     return Scaffold(
       body: SafeArea(
         child: IndexedStack(
@@ -35,31 +35,25 @@ class _HomeViewState extends State<HomeView> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectTab,
-        backgroundColor: ColorManager.navyLight,
-        indicatorColor: ColorManager.coral,
+        backgroundColor: AppColors.navyLight,
+        indicatorColor: AppColors.coral,
         destinations: <NavigationDestination>[
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(
-              Icons.home_rounded,
-              color: ColorManager.navy,
-            ),
+            selectedIcon: const Icon(Icons.home_rounded, color: AppColors.navy),
             label: strings.navHome,
           ),
           NavigationDestination(
             icon: const Icon(Icons.search_rounded),
             selectedIcon: const Icon(
               Icons.search_rounded,
-              color: ColorManager.navy,
+              color: AppColors.navy,
             ),
             label: strings.navSearch,
           ),
           NavigationDestination(
             icon: const Icon(Icons.shelves),
-            selectedIcon: const Icon(
-              Icons.shelves,
-              color: ColorManager.navy,
-            ),
+            selectedIcon: const Icon(Icons.shelves, color: AppColors.navy),
             label: strings.navShelf,
           ),
         ],

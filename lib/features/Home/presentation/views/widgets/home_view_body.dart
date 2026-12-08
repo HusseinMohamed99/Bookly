@@ -1,7 +1,7 @@
-import 'package:raff/core/localization/app_strings.dart';
+import 'package:raff/core/extensions/context_extensions.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/utils/book_categories.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_cubit.dart';
 import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_cubit.dart';
@@ -52,10 +52,10 @@ class _HomeViewBodyState extends State<HomeViewBody> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppStrings.of(context);
+    final strings = context.strings;
     return RefreshIndicator(
-      color: ColorManager.coral,
-      backgroundColor: ColorManager.navyCard,
+      color: AppColors.coral,
+      backgroundColor: AppColors.navyCard,
       onRefresh: _refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
@@ -67,12 +67,12 @@ class _HomeViewBodyState extends State<HomeViewBody> {
           const SizedBox(height: 22),
           Text(
             strings.greeting,
-            style: StyleManager.textStyle30(fontWeight: FontWeight.w800),
+            style: AppTextStyles.textStyle30(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
           Text(
             strings.greetingSubtitle,
-            style: StyleManager.textStyle16(color: ColorManager.muted),
+            style: AppTextStyles.textStyle16(color: AppColors.muted),
           ),
           const SizedBox(height: 20),
           InkWell(
@@ -81,23 +81,18 @@ class _HomeViewBodyState extends State<HomeViewBody> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
               decoration: BoxDecoration(
-                color: ColorManager.navyCard,
+                color: AppColors.navyCard,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: ColorManager.wood),
+                border: Border.all(color: AppColors.wood),
               ),
               child: Row(
                 children: <Widget>[
-                  const Icon(
-                    Icons.search_rounded,
-                    color: ColorManager.amber,
-                  ),
+                  const Icon(Icons.search_rounded, color: AppColors.amber),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       strings.searchHint,
-                      style: StyleManager.textStyle16(
-                        color: ColorManager.muted,
-                      ),
+                      style: AppTextStyles.textStyle16(color: AppColors.muted),
                     ),
                   ),
                 ],
@@ -118,14 +113,14 @@ class _HomeViewBodyState extends State<HomeViewBody> {
                   label: Text(category.label(strings.isArabic)),
                   selected: selected,
                   onSelected: (_) => _selectCategory(category),
-                  selectedColor: ColorManager.coral,
-                  backgroundColor: ColorManager.navyCard,
+                  selectedColor: AppColors.coral,
+                  backgroundColor: AppColors.navyCard,
                   labelStyle: TextStyle(
-                    color: selected ? ColorManager.navy : ColorManager.cream,
+                    color: selected ? AppColors.navy : AppColors.cream,
                     fontWeight: FontWeight.w700,
                   ),
                   side: BorderSide(
-                    color: selected ? ColorManager.coral : ColorManager.wood,
+                    color: selected ? AppColors.coral : AppColors.wood,
                   ),
                   showCheckmark: false,
                 );

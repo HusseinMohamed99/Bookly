@@ -1,8 +1,8 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/app_router.dart';
-import 'package:raff/core/utils/color_manager.dart';
+import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/utils/image_assets.dart';
-import 'package:raff/core/utils/style_manager.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Splash/presentation/views/widgets/animated_text.dart';
 import 'package:flutter/material.dart';
@@ -30,12 +30,10 @@ class _SplashViewBodyState extends State<SplashViewBody>
       duration: const Duration(seconds: 2),
       vsync: this,
     );
-    _slidingAnimation = Tween<Offset>(
-      begin: const Offset(0, 2),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
-    );
+    _slidingAnimation =
+        Tween<Offset>(begin: const Offset(0, 2), end: Offset.zero).animate(
+          CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
+        );
     _animationController.forward();
     _navigateToHomeView();
   }
@@ -68,7 +66,7 @@ class _SplashViewBodyState extends State<SplashViewBody>
           Text(
             strings.appTitle,
             textAlign: TextAlign.center,
-            style: StyleManager.textStyle30(fontWeight: FontWeight.w800),
+            style: AppTextStyles.textStyle30(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
           AnimatedText(
@@ -88,8 +86,8 @@ class _BookSpines extends StatelessWidget {
   const _BookSpines();
 
   static const List<Color> _spineColors = <Color>[
-    ColorManager.coral,
-    ColorManager.amber,
+    AppColors.coral,
+    AppColors.amber,
     Color(0xff2F6E6A),
     Color(0xff5B4A8A),
     Color(0xff7A3B2E),

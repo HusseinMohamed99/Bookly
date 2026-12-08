@@ -35,12 +35,11 @@ class FeaturedBooksCubit extends Cubit<FeaturedBooksState> {
     if (isClosed) {
       return;
     }
-    result.fold(
-      (failure) => emit(FeaturedBooksError(failure.message)),
-      (books) {
-        _cache[selected] = books;
-        emit(FeaturedBooksLoaded(books));
-      },
-    );
+    result.fold((failure) => emit(FeaturedBooksError(failure.message)), (
+      books,
+    ) {
+      _cache[selected] = books;
+      emit(FeaturedBooksLoaded(books));
+    });
   }
 }

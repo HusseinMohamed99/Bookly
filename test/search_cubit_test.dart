@@ -59,10 +59,7 @@ void main() {
       expect(recent.first, 'query 9');
 
       await cubit.clearRecentSearches();
-      expect(
-        preferences.getStringList(SearchCubit.recentSearchesKey),
-        isNull,
-      );
+      expect(preferences.getStringList(SearchCubit.recentSearchesKey), isNull);
       final state = cubit.state;
       expect(state, isA<SearchInitial>());
       expect((state as SearchInitial).recentSearches, isEmpty);

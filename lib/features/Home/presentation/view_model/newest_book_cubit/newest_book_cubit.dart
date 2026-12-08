@@ -33,12 +33,9 @@ class NewestBookCubit extends Cubit<NewestBookState> {
     if (isClosed) {
       return;
     }
-    result.fold(
-      (failure) => emit(NewestBookFailure(failure.message)),
-      (books) {
-        _cache[selected] = books;
-        emit(NewestBookSuccess(books));
-      },
-    );
+    result.fold((failure) => emit(NewestBookFailure(failure.message)), (books) {
+      _cache[selected] = books;
+      emit(NewestBookSuccess(books));
+    });
   }
 }

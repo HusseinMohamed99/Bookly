@@ -1,6 +1,6 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -16,7 +16,7 @@ class ShelfPlank extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[ColorManager.wood, ColorManager.woodDark],
+          colors: <Color>[AppColors.wood, AppColors.woodDark],
         ),
         borderRadius: BorderRadius.circular(4),
         boxShadow: const <BoxShadow>[
@@ -45,7 +45,7 @@ class ShelfSectionTitle extends StatelessWidget {
           width: 5,
           height: 22,
           decoration: BoxDecoration(
-            color: ColorManager.amber,
+            color: AppColors.amber,
             borderRadius: BorderRadius.circular(3),
           ),
         ),
@@ -53,7 +53,7 @@ class ShelfSectionTitle extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: StyleManager.textStyle20(fontWeight: FontWeight.w800),
+            style: AppTextStyles.textStyle20(fontWeight: FontWeight.w800),
           ),
         ),
       ],
@@ -81,23 +81,19 @@ class ShelfErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(
-            Icons.cloud_off_rounded,
-            color: ColorManager.coral,
-            size: 40,
-          ),
+          const Icon(Icons.cloud_off_rounded, color: AppColors.coral, size: 40),
           const SizedBox(height: 12),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: StyleManager.textStyle16(color: ColorManager.muted),
+            style: AppTextStyles.textStyle16(color: AppColors.muted),
           ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: onRetry,
             style: FilledButton.styleFrom(
-              backgroundColor: ColorManager.coral,
-              foregroundColor: ColorManager.navy,
+              backgroundColor: AppColors.coral,
+              foregroundColor: AppColors.navy,
             ),
             child: Text(
               strings.retry,
@@ -122,16 +118,12 @@ class ShelfEmptyView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(
-            Icons.shelves,
-            color: ColorManager.wood,
-            size: 44,
-          ),
+          const Icon(Icons.shelves, color: AppColors.wood, size: 44),
           const SizedBox(height: 12),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: StyleManager.textStyle16(color: ColorManager.muted),
+            style: AppTextStyles.textStyle16(color: AppColors.muted),
           ),
           const SizedBox(height: 14),
           const ShelfPlank(),
@@ -150,8 +142,8 @@ class ShelfShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: ColorManager.navyCard,
-      highlightColor: ColorManager.navyLight,
+      baseColor: AppColors.navyCard,
+      highlightColor: AppColors.navyLight,
       child: horizontal
           ? SizedBox(
               height: 234,
@@ -159,12 +151,11 @@ class ShelfShimmer extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: 4,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(width: 16),
+                separatorBuilder: (context, index) => const SizedBox(width: 16),
                 itemBuilder: (context, index) => Container(
                   width: 112,
                   decoration: BoxDecoration(
-                    color: ColorManager.navyCard,
+                    color: AppColors.navyCard,
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -181,7 +172,7 @@ class ShelfShimmer extends StatelessWidget {
                         width: 64,
                         height: 92,
                         decoration: BoxDecoration(
-                          color: ColorManager.navyCard,
+                          color: AppColors.navyCard,
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
@@ -190,15 +181,12 @@ class ShelfShimmer extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Container(
-                              height: 16,
-                              color: ColorManager.navyCard,
-                            ),
+                            Container(height: 16, color: AppColors.navyCard),
                             const SizedBox(height: 10),
                             Container(
                               height: 13,
                               width: 120,
-                              color: ColorManager.navyCard,
+                              color: AppColors.navyCard,
                             ),
                           ],
                         ),

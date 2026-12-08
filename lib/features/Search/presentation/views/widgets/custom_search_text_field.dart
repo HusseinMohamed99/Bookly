@@ -1,6 +1,6 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
 class CustomSearchTextField extends StatelessWidget {
@@ -25,27 +25,21 @@ class CustomSearchTextField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       textInputAction: TextInputAction.search,
-      style: StyleManager.textStyle16(),
+      style: AppTextStyles.textStyle16(),
       decoration: InputDecoration(
         filled: true,
-        fillColor: ColorManager.navyCard,
+        fillColor: AppColors.navyCard,
         hintText: strings.searchHint,
-        hintStyle: StyleManager.textStyle16(color: ColorManager.muted),
-        prefixIcon: const Icon(
-          Icons.search_rounded,
-          color: ColorManager.amber,
-        ),
+        hintStyle: AppTextStyles.textStyle16(color: AppColors.muted),
+        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.amber),
         suffixIcon: controller.text.isEmpty
             ? null
             : IconButton(
                 onPressed: onClear,
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: ColorManager.muted,
-                ),
+                icon: const Icon(Icons.close_rounded, color: AppColors.muted),
               ),
-        enabledBorder: _border(ColorManager.wood),
-        focusedBorder: _border(ColorManager.coral),
+        enabledBorder: _border(AppColors.wood),
+        focusedBorder: _border(AppColors.coral),
       ),
     );
   }

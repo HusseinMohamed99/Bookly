@@ -1,5 +1,5 @@
 import 'package:raff/core/errors/failures.dart';
-import 'package:raff/core/utils/api_service.dart';
+import 'package:raff/core/services/api_service.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,6 +1,6 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/features/Home/presentation/views/widgets/custom_app_bar.dart';
 import 'package:raff/features/Search/presentation/view_model/search_cubit/search_cubit.dart';
 import 'package:raff/features/Search/presentation/views/widgets/custom_search_text_field.dart';
@@ -40,12 +40,12 @@ class _SearchViewBodyState extends State<SearchViewBody> {
         const SizedBox(height: 22),
         Text(
           strings.searchTitle,
-          style: StyleManager.textStyle30(fontWeight: FontWeight.w800),
+          style: AppTextStyles.textStyle30(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
         Text(
           strings.searchSubtitle,
-          style: StyleManager.textStyle16(color: ColorManager.muted),
+          style: AppTextStyles.textStyle16(color: AppColors.muted),
         ),
         const SizedBox(height: 20),
         CustomSearchTextField(

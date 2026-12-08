@@ -1,5 +1,5 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/color_manager.dart';
+import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_state.dart';
@@ -23,7 +23,7 @@ class HeartButton extends StatelessWidget {
           onPressed: () => context.read<FavoritesCubit>().toggle(book),
           icon: Icon(
             isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            color: isFavorite ? ColorManager.coral : ColorManager.muted,
+            color: isFavorite ? AppColors.coral : AppColors.muted,
           ),
         );
       },

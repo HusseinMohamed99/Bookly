@@ -1,5 +1,5 @@
 import 'package:raff/core/localization/locale_cubit.dart';
-import 'package:raff/core/utils/api_service.dart';
+import 'package:raff/core/services/api_service.dart';
 import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/features/Home/data/models/book_model/volume_info.dart';
@@ -106,9 +106,7 @@ void main() {
         home: Scaffold(
           body: BlocProvider<FavoritesCubit>(
             create: (context) => FavoritesCubit(preferences),
-            child: const BooksListViewItem(
-              bookModel: emptyAuthorNoPreviewBook,
-            ),
+            child: const BooksListViewItem(bookModel: emptyAuthorNoPreviewBook),
           ),
         ),
       ),
@@ -119,33 +117,30 @@ void main() {
     expect(find.byType(BookCover), findsOneWidget);
   });
 
-  testWidgets(
-    'FeaturedBooksListView shows clear error instead of loading '
-    'when API key is empty',
-    (WidgetTester tester) async {
-      final cubit = FeaturedBooksCubit(
-        HomeRepoImpl(ApiService(Dio(), apiKey: '')),
-      );
+  testWidgets('FeaturedBooksListView shows clear error instead of loading '
+      'when API key is empty', (WidgetTester tester) async {
+    final cubit = FeaturedBooksCubit(
+      HomeRepoImpl(ApiService(Dio(), apiKey: '')),
+    );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: BlocProvider<FeaturedBooksCubit>.value(
-              value: cubit..getFeaturedBooks(),
-              child: const FeaturedBooksListView(),
-            ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BlocProvider<FeaturedBooksCubit>.value(
+            value: cubit..getFeaturedBooks(),
+            child: const FeaturedBooksListView(),
           ),
         ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.textContaining('GOOGLE_BOOKS_API_KEY'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
+    expect(find.textContaining('GOOGLE_BOOKS_API_KEY'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
 
-      await cubit.close();
-    },
-  );
+    await cubit.close();
+  });
 
   testWidgets(
     'SimilarBooksListView renders fallback covers with null imageLinks',

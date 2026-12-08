@@ -1,6 +1,6 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/presentation/views/widgets/books_list_view_item.dart';
 import 'package:raff/features/Search/presentation/view_model/search_cubit/search_cubit.dart';
@@ -49,7 +49,7 @@ class SearchResultListView extends StatelessWidget {
                 Expanded(
                   child: Text(
                     strings.recentSearches,
-                    style: StyleManager.textStyle18(
+                    style: AppTextStyles.textStyle18(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -59,8 +59,8 @@ class SearchResultListView extends StatelessWidget {
                       context.read<SearchCubit>().clearRecentSearches(),
                   child: Text(
                     strings.clearAll,
-                    style: StyleManager.textStyle14(
-                      color: ColorManager.coral,
+                    style: AppTextStyles.textStyle14(
+                      color: AppColors.coral,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -77,12 +77,12 @@ class SearchResultListView extends StatelessWidget {
                       avatar: const Icon(
                         Icons.history_rounded,
                         size: 18,
-                        color: ColorManager.amber,
+                        color: AppColors.amber,
                       ),
                       label: Text(query),
-                      backgroundColor: ColorManager.navyCard,
-                      labelStyle: StyleManager.textStyle14(),
-                      side: const BorderSide(color: ColorManager.wood),
+                      backgroundColor: AppColors.navyCard,
+                      labelStyle: AppTextStyles.textStyle14(),
+                      side: const BorderSide(color: AppColors.wood),
                       onPressed: () => onRecentTap(query),
                     ),
                   )

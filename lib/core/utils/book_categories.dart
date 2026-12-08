@@ -29,11 +29,7 @@ const List<BookCategory> bookCategories = <BookCategory>[
     englishLabel: 'Fiction',
   ),
   BookCategory(query: 'science', arabicLabel: 'علوم', englishLabel: 'Science'),
-  BookCategory(
-    query: 'history',
-    arabicLabel: 'تاريخ',
-    englishLabel: 'History',
-  ),
+  BookCategory(query: 'history', arabicLabel: 'تاريخ', englishLabel: 'History'),
   BookCategory(
     query: 'biography',
     arabicLabel: 'سير ذاتية',

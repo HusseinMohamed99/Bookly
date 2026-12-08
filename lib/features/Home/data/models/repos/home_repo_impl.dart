@@ -1,5 +1,5 @@
 import 'package:raff/core/errors/failures.dart';
-import 'package:raff/core/utils/api_service.dart';
+import 'package:raff/core/services/api_service.dart';
 import 'package:raff/core/utils/book_categories.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo.dart';
@@ -17,9 +17,8 @@ class HomeRepoImpl implements HomeRepo {
   }) => _fetchBooks(_subjectEndpoint(category, orderBy: 'relevance'));
 
   @override
-  Future<Either<Failure, List<BookModel>>> getNewestBooks({
-    String? category,
-  }) => _fetchBooks(_subjectEndpoint(category, orderBy: 'newest'));
+  Future<Either<Failure, List<BookModel>>> getNewestBooks({String? category}) =>
+      _fetchBooks(_subjectEndpoint(category, orderBy: 'newest'));
 
   @override
   Future<Either<Failure, List<BookModel>>> getSimilarBooks({

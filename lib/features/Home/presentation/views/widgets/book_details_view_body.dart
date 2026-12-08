@@ -1,7 +1,7 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/color_manager.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/utils/constants.dart';
-import 'package:raff/core/utils/style_manager.dart';
 import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/core/widgets/heart_button.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
@@ -54,8 +54,7 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
     final metadata = <String>[
       if (info.pageCount != null && info.pageCount! > 0)
         '${info.pageCount} ${strings.pages}',
-      if (info.publisher != null && info.publisher!.isNotEmpty)
-        info.publisher!,
+      if (info.publisher != null && info.publisher!.isNotEmpty) info.publisher!,
       if (info.publishedDate != null && info.publishedDate!.isNotEmpty)
         info.publishedDate!,
       if (info.language != null && info.language!.isNotEmpty) info.language!,
@@ -72,7 +71,7 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
               onPressed: () => GoRouter.of(context).pop(),
               icon: const Icon(
                 Icons.arrow_back_rounded,
-                color: ColorManager.cream,
+                color: AppColors.cream,
               ),
             ),
             const Spacer(),
@@ -98,7 +97,7 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
         Text(
           book.displayTitle.isEmpty ? strings.untitled : book.displayTitle,
           textAlign: TextAlign.center,
-          style: StyleManager.textStyle30(fontWeight: FontWeight.w800),
+          style: AppTextStyles.textStyle30(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Text(
@@ -106,7 +105,7 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
               ? strings.unknownAuthor
               : book.displayAuthor,
           textAlign: TextAlign.center,
-          style: StyleManager.textStyle16(color: ColorManager.muted),
+          style: AppTextStyles.textStyle16(color: AppColors.muted),
         ),
         if (metadata.isNotEmpty) ...<Widget>[
           const SizedBox(height: 18),
@@ -122,14 +121,14 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: ColorManager.navyCard,
+                      color: AppColors.navyCard,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: ColorManager.wood),
+                      border: Border.all(color: AppColors.wood),
                     ),
                     child: Text(
                       item,
-                      style: StyleManager.textStyle14(
-                        color: ColorManager.amber,
+                      style: AppTextStyles.textStyle14(
+                        color: AppColors.amber,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -146,8 +145,8 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
                 child: FilledButton.icon(
                   onPressed: () => urlLauncher(context, previewLink),
                   style: FilledButton.styleFrom(
-                    backgroundColor: ColorManager.coral,
-                    foregroundColor: ColorManager.navy,
+                    backgroundColor: AppColors.coral,
+                    foregroundColor: AppColors.navy,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -174,12 +173,10 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
                         context.read<FavoritesCubit>().toggle(book),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: isFavorite
-                          ? ColorManager.coral
-                          : ColorManager.cream,
+                          ? AppColors.coral
+                          : AppColors.cream,
                       side: BorderSide(
-                        color: isFavorite
-                            ? ColorManager.coral
-                            : ColorManager.wood,
+                        color: isFavorite ? AppColors.coral : AppColors.wood,
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(
@@ -220,19 +217,18 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
                   return ChoiceChip(
                     label: Text(_statusLabel(strings, status)),
                     selected: selected,
-                    onSelected: (_) => context
-                        .read<FavoritesCubit>()
-                        .setStatus(favorite.id, status),
-                    selectedColor: ColorManager.amber,
-                    backgroundColor: ColorManager.navyCard,
+                    onSelected: (_) => context.read<FavoritesCubit>().setStatus(
+                      favorite.id,
+                      status,
+                    ),
+                    selectedColor: AppColors.amber,
+                    backgroundColor: AppColors.navyCard,
                     labelStyle: TextStyle(
-                      color: selected
-                          ? ColorManager.navy
-                          : ColorManager.cream,
+                      color: selected ? AppColors.navy : AppColors.cream,
                       fontWeight: FontWeight.w700,
                     ),
                     side: BorderSide(
-                      color: selected ? ColorManager.amber : ColorManager.wood,
+                      color: selected ? AppColors.amber : AppColors.wood,
                     ),
                     showCheckmark: false,
                   );
@@ -251,18 +247,17 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
             overflow: _descriptionExpanded
                 ? TextOverflow.visible
                 : TextOverflow.ellipsis,
-            style: StyleManager.textStyle16(color: ColorManager.muted),
+            style: AppTextStyles.textStyle16(color: AppColors.muted),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
-              onPressed: () => setState(
-                () => _descriptionExpanded = !_descriptionExpanded,
-              ),
+              onPressed: () =>
+                  setState(() => _descriptionExpanded = !_descriptionExpanded),
               child: Text(
                 _descriptionExpanded ? strings.readLess : strings.readMore,
-                style: StyleManager.textStyle14(
-                  color: ColorManager.coral,
+                style: AppTextStyles.textStyle14(
+                  color: AppColors.coral,
                   fontWeight: FontWeight.w800,
                 ),
               ),

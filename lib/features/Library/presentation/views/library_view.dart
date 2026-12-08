@@ -1,7 +1,7 @@
 import 'package:raff/core/localization/app_strings.dart';
-import 'package:raff/core/utils/app_router.dart';
-import 'package:raff/core/utils/color_manager.dart';
-import 'package:raff/core/utils/style_manager.dart';
+import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/presentation/views/widgets/custom_app_bar.dart';
@@ -49,12 +49,12 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
             const SizedBox(height: 22),
             Text(
               strings.shelfTitle,
-              style: StyleManager.textStyle30(fontWeight: FontWeight.w800),
+              style: AppTextStyles.textStyle30(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             Text(
               strings.shelfSubtitle,
-              style: StyleManager.textStyle16(color: ColorManager.muted),
+              style: AppTextStyles.textStyle16(color: AppColors.muted),
             ),
             const SizedBox(height: 20),
             Row(
@@ -112,15 +112,13 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
       label: Text(label),
       selected: selected,
       onSelected: (_) => setState(() => _filter = status),
-      selectedColor: ColorManager.coral,
-      backgroundColor: ColorManager.navyCard,
+      selectedColor: AppColors.coral,
+      backgroundColor: AppColors.navyCard,
       labelStyle: TextStyle(
-        color: selected ? ColorManager.navy : ColorManager.cream,
+        color: selected ? AppColors.navy : AppColors.cream,
         fontWeight: FontWeight.w700,
       ),
-      side: BorderSide(
-        color: selected ? ColorManager.coral : ColorManager.wood,
-      ),
+      side: BorderSide(color: selected ? AppColors.coral : AppColors.wood),
       showCheckmark: false,
     );
   }
@@ -138,16 +136,16 @@ class _CounterCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         decoration: BoxDecoration(
-          color: ColorManager.navyCard,
+          color: AppColors.navyCard,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ColorManager.wood),
+          border: Border.all(color: AppColors.wood),
         ),
         child: Column(
           children: <Widget>[
             Text(
               '$count',
-              style: StyleManager.textStyle30(
-                color: ColorManager.amber,
+              style: AppTextStyles.textStyle30(
+                color: AppColors.amber,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -155,7 +153,7 @@ class _CounterCard extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: StyleManager.textStyle14(color: ColorManager.muted),
+              style: AppTextStyles.textStyle14(color: AppColors.muted),
             ),
           ],
         ),
@@ -181,9 +179,9 @@ class _FavoriteRow extends StatelessWidget {
     final author = book.author;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
-      onTap: () => GoRouter.of(
-        context,
-      ).push(AppRouter.bookDetailsView, extra: book.toBookModel()),
+      onTap: () =>
+          GoRouter.of(context)
+              .push(AppRouter.bookDetailsView, extra: book.toBookModel()),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
@@ -203,7 +201,7 @@ class _FavoriteRow extends StatelessWidget {
                     book.title.isEmpty ? strings.untitled : book.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: StyleManager.textStyle16(
+                    style: AppTextStyles.textStyle16(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -213,9 +211,7 @@ class _FavoriteRow extends StatelessWidget {
                       author,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: StyleManager.textStyle14(
-                        color: ColorManager.muted,
-                      ),
+                      style: AppTextStyles.textStyle14(color: AppColors.muted),
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -225,14 +221,14 @@ class _FavoriteRow extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: ColorManager.navyLight,
+                      color: AppColors.navyLight,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: ColorManager.wood),
+                      border: Border.all(color: AppColors.wood),
                     ),
                     child: Text(
                       statusLabel,
-                      style: StyleManager.textStyle14(
-                        color: ColorManager.amber,
+                      style: AppTextStyles.textStyle14(
+                        color: AppColors.amber,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -242,11 +238,8 @@ class _FavoriteRow extends StatelessWidget {
             ),
             PopupMenuButton<BookStatus>(
               tooltip: strings.changeStatus,
-              icon: const Icon(
-                Icons.more_vert_rounded,
-                color: ColorManager.muted,
-              ),
-              color: ColorManager.navyCard,
+              icon: const Icon(Icons.more_vert_rounded, color: AppColors.muted),
+              color: AppColors.navyCard,
               onSelected: (status) =>
                   context.read<FavoritesCubit>().setStatus(book.id, status),
               itemBuilder: (context) => BookStatus.values
@@ -255,7 +248,7 @@ class _FavoriteRow extends StatelessWidget {
                       value: status,
                       child: Text(
                         statusLabels[status] ?? status.name,
-                        style: StyleManager.textStyle14(),
+                        style: AppTextStyles.textStyle14(),
                       ),
                     ),
                   )
@@ -266,7 +259,7 @@ class _FavoriteRow extends StatelessWidget {
               onPressed: () => context.read<FavoritesCubit>().remove(book.id),
               icon: const Icon(
                 Icons.delete_outline_rounded,
-                color: ColorManager.coral,
+                color: AppColors.coral,
               ),
             ),
           ],

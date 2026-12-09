@@ -6,7 +6,11 @@ abstract class Failure {
 }
 
 class ServerFailure extends Failure {
-  ServerFailure(super.message);
+  ServerFailure(super.message, {this.isQuota = false});
+
+  /// True only for HTTP 429 (shared daily quota) so the UI can show the
+  /// explicit quota state instead of a generic error.
+  final bool isQuota;
 
   factory ServerFailure.fromDioError(DioException dioException) {
     switch (dioException.type) {
@@ -55,7 +59,10 @@ class ServerFailure extends Failure {
     } else if (statusCode == 404) {
       return ServerFailure('Your request not found, Please try later!');
     } else if (statusCode == 429) {
-      return ServerFailure('Daily book quota reached. Please try again later.');
+      return ServerFailure(
+        'Daily book quota reached. Please try again later.',
+        isQuota: true,
+      );
     } else if (statusCode == 500) {
       return ServerFailure('Internal Server Error, Please try later!');
     } else {

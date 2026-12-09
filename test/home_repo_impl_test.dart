@@ -49,10 +49,10 @@ void main() {
         final similar = await repo.getSimilarBooks(category: 'Computers');
 
         expect(newest.isRight(), isTrue);
-        newest.fold((failure) => fail('Expected Right, got $failure'), (books) {
-          expect(books.length, 2);
-          expect(books[0].id, '1');
-          expect(books[1].volumeInfo.title, 'Book Two');
+        newest.fold((failure) => fail('Expected Right, got $failure'), (page) {
+          expect(page.books.length, 2);
+          expect(page.books[0].id, '1');
+          expect(page.books[1].volumeInfo.title, 'Book Two');
         });
 
         expect(featured.isRight(), isTrue);
@@ -99,9 +99,9 @@ void main() {
         excludeId: '1',
       );
 
-      result.fold((failure) => fail('Expected Right, got $failure'), (books) {
-        expect(books.length, 1);
-        expect(books.single.id, '2');
+      result.fold((failure) => fail('Expected Right, got $failure'), (page) {
+        expect(page.books.length, 1);
+        expect(page.books.single.id, '2');
       });
       expect(
         apiService.requestedEndpoints.single,
@@ -133,7 +133,7 @@ void main() {
 
       result.fold(
         (failure) => fail('Expected Right, got $failure'),
-        (books) => expect(books, isEmpty),
+        (page) => expect(page.books, isEmpty),
       );
     });
 
@@ -152,10 +152,10 @@ void main() {
 
       final result = await repo.getNewestBooks();
 
-      result.fold((failure) => fail('Expected Right, got $failure'), (books) {
-        expect(books.length, 2);
-        expect(books[0].id, '1');
-        expect(books[1].id, '2');
+      result.fold((failure) => fail('Expected Right, got $failure'), (page) {
+        expect(page.books.length, 2);
+        expect(page.books[0].id, '1');
+        expect(page.books[1].id, '2');
       });
     });
 

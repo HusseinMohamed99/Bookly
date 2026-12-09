@@ -1,3 +1,4 @@
+import 'package:raff/core/caching/app_cache_store.dart';
 import 'package:raff/core/services/api_service.dart';
 import 'package:raff/core/services/firebase_service.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
@@ -11,5 +12,11 @@ void setupLocator(SharedPreferences preferences) {
   getIt.registerSingleton<SharedPreferences>(preferences);
   getIt.registerSingleton<ApiService>(ApiService(Dio()));
   getIt.registerSingleton<FirebaseService>(FirebaseService());
-  getIt.registerSingleton<HomeRepoImpl>(HomeRepoImpl(getIt.get<ApiService>()));
+  getIt.registerSingleton<AppCacheStore>(AppCacheStore(preferences));
+  getIt.registerSingleton<HomeRepoImpl>(
+    HomeRepoImpl(
+      getIt.get<ApiService>(),
+      cacheStore: getIt.get<AppCacheStore>(),
+    ),
+  );
 }

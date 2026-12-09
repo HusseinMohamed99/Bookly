@@ -19,9 +19,16 @@ class NewestListView extends StatelessWidget {
             return ShelfEmptyView(message: strings.emptyShelf);
           }
           return Column(
-            children: state.books
-                .map((book) => BooksListViewItem(bookModel: book))
-                .toList(),
+            children: <Widget>[
+              if (state.fromCache) CacheBanner(cachedAt: state.cachedAt),
+              ...state.books.map((book) => BooksListViewItem(bookModel: book)),
+              if (state.hasMore || state.loadMoreError != null)
+                LoadMoreButton(
+                  loading: state.loadingMore,
+                  error: state.loadMoreError,
+                  onPressed: () => context.read<NewestBookCubit>().loadMore(),
+                ),
+            ],
           );
         }
         if (state is NewestBookFailure) {

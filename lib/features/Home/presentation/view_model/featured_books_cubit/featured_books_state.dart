@@ -17,12 +17,31 @@ class FeaturedBooksLoading extends FeaturedBooksState {
 }
 
 class FeaturedBooksLoaded extends FeaturedBooksState {
-  const FeaturedBooksLoaded(this.books);
+  const FeaturedBooksLoaded(
+    this.books, {
+    this.hasMore = false,
+    this.loadingMore = false,
+    this.fromCache = false,
+    this.cachedAt,
+    this.loadMoreError,
+  });
 
   final List<BookModel> books;
+  final bool hasMore;
+  final bool loadingMore;
+  final bool fromCache;
+  final DateTime? cachedAt;
+  final String? loadMoreError;
 
   @override
-  List<Object?> get props => <Object?>[books];
+  List<Object?> get props => <Object?>[
+    books,
+    hasMore,
+    loadingMore,
+    fromCache,
+    cachedAt,
+    loadMoreError,
+  ];
 }
 
 class FeaturedBooksError extends FeaturedBooksState {

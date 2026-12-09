@@ -17,12 +17,31 @@ class NewestBookLoading extends NewestBookState {
 }
 
 class NewestBookSuccess extends NewestBookState {
-  const NewestBookSuccess(this.books);
+  const NewestBookSuccess(
+    this.books, {
+    this.hasMore = false,
+    this.loadingMore = false,
+    this.fromCache = false,
+    this.cachedAt,
+    this.loadMoreError,
+  });
 
   final List<BookModel> books;
+  final bool hasMore;
+  final bool loadingMore;
+  final bool fromCache;
+  final DateTime? cachedAt;
+  final String? loadMoreError;
 
   @override
-  List<Object?> get props => <Object?>[books];
+  List<Object?> get props => <Object?>[
+    books,
+    hasMore,
+    loadingMore,
+    fromCache,
+    cachedAt,
+    loadMoreError,
+  ];
 }
 
 class NewestBookFailure extends NewestBookState {

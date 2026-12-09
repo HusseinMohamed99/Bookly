@@ -4,7 +4,11 @@ import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
+import 'package:flutter/services.dart';
+import 'package:raff/core/widgets/custom_snack_bar.dart';
 import 'package:raff/features/Home/presentation/views/widgets/custom_app_bar.dart';
+import 'package:raff/features/Library/data/models/custom_shelf.dart';
+import 'package:raff/features/Library/presentation/views/widgets/book_personal_actions.dart';
 import 'package:raff/features/Library/data/models/favorite_book.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_state.dart';
@@ -22,6 +26,7 @@ class LibraryViewBody extends StatefulWidget {
 
 class _LibraryViewBodyState extends State<LibraryViewBody> {
   BookStatus? _filter;
+  String? _shelfFilter;
 
   String _statusLabel(AppStrings strings, BookStatus status) {
     switch (status) {
@@ -39,9 +44,14 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
     final strings = AppStrings.of(context);
     return BlocBuilder<FavoritesCubit, FavoritesState>(
       builder: (context, state) {
-        final visible = _filter == null
-            ? state.books
-            : state.books.where((book) => book.status == _filter).toList();
+        final visible = state.books
+            .where(
+              (book) =>
+                  (_filter == null || book.status == _filter) &&
+                  (_shelfFilter == null ||
+                      book.shelfIds.contains(_shelfFilter)),
+            )
+            .toList();
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: <Widget>[
@@ -75,6 +85,83 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
                 ),
               ],
             ),
+            const SizedBox(height: 16),
+            _GoalCard(state: state),
+            const SizedBox(height: 16),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    strings.myShelves,
+                    style: AppTextStyles.textStyle18(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => _createShelf(context),
+                  icon: const Icon(Icons.add_rounded, color: AppColors.coral),
+                  label: Text(
+                    strings.newShelf,
+                    style: AppTextStyles.textStyle14(
+                      color: AppColors.coral,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (state.shelves.isNotEmpty)
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: <Widget>[
+                  for (final shelf in state.shelves)
+                    InputChip(
+                      label: Text(
+                        '${shelf.name} (${state.booksOnShelf(shelf.id).length})',
+                      ),
+                      selected: _shelfFilter == shelf.id,
+                      onSelected: (selected) => setState(
+                        () => _shelfFilter = selected ? shelf.id : null,
+                      ),
+                      onDeleted: () => _shelfMenu(context, shelf),
+                      deleteIcon: const Icon(Icons.more_vert_rounded, size: 18),
+                      selectedColor: AppColors.amber,
+                      backgroundColor: AppColors.navyCard,
+                      labelStyle: TextStyle(
+                        color: _shelfFilter == shelf.id
+                            ? AppColors.navy
+                            : AppColors.cream,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      side: const BorderSide(color: AppColors.wood),
+                      showCheckmark: false,
+                    ),
+                ],
+              ),
+            const SizedBox(height: 16),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _exportBackup(context),
+                    style: _backupStyle(),
+                    icon: const Icon(Icons.upload_rounded),
+                    label: Text(strings.exportBackup),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _importBackup(context),
+                    style: _backupStyle(),
+                    icon: const Icon(Icons.download_rounded),
+                    label: Text(strings.importBackup),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 20),
             Wrap(
               spacing: 10,
@@ -104,6 +191,106 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
         );
       },
     );
+  }
+
+  ButtonStyle _backupStyle() => OutlinedButton.styleFrom(
+    foregroundColor: AppColors.amber,
+    side: const BorderSide(color: AppColors.wood),
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+  );
+
+  Future<void> _createShelf(BuildContext context) async {
+    final strings = AppStrings.of(context);
+    final name = await showTextInputDialog(
+      context,
+      title: strings.newShelf,
+      hint: strings.shelfName,
+    );
+    if (name != null && context.mounted) {
+      await context.read<FavoritesCubit>().createShelf(name);
+    }
+  }
+
+  Future<void> _shelfMenu(BuildContext context, CustomShelf shelf) async {
+    final strings = AppStrings.of(context);
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.navyCard,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            ListTile(
+              leading: const Icon(Icons.edit_rounded, color: AppColors.amber),
+              title: Text(
+                strings.renameShelf,
+                style: AppTextStyles.textStyle16(),
+              ),
+              onTap: () => Navigator.pop(sheetContext, 'rename'),
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppColors.coral,
+              ),
+              title: Text(
+                strings.deleteShelf,
+                style: AppTextStyles.textStyle16(),
+              ),
+              onTap: () => Navigator.pop(sheetContext, 'delete'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted || action == null) {
+      return;
+    }
+    if (action == 'delete') {
+      if (_shelfFilter == shelf.id) {
+        setState(() => _shelfFilter = null);
+      }
+      await context.read<FavoritesCubit>().deleteShelf(shelf.id);
+    } else {
+      final name = await showTextInputDialog(
+        context,
+        title: strings.renameShelf,
+        hint: strings.shelfName,
+        initial: shelf.name,
+      );
+      if (name != null && context.mounted) {
+        await context.read<FavoritesCubit>().renameShelf(shelf.id, name);
+      }
+    }
+  }
+
+  Future<void> _exportBackup(BuildContext context) async {
+    final strings = AppStrings.of(context);
+    await Clipboard.setData(
+      ClipboardData(text: context.read<FavoritesCubit>().exportJson()),
+    );
+    if (context.mounted) {
+      customSnackBar(context, '${strings.copied} ${strings.exportHint}');
+    }
+  }
+
+  Future<void> _importBackup(BuildContext context) async {
+    final strings = AppStrings.of(context);
+    final text = await showTextInputDialog(
+      context,
+      title: strings.importBackup,
+      hint: strings.importHint,
+      confirmLabel: strings.importConfirm,
+      multiline: true,
+    );
+    if (text == null || !context.mounted) {
+      return;
+    }
+    final ok = await context.read<FavoritesCubit>().importJson(text);
+    if (context.mounted) {
+      customSnackBar(context, ok ? strings.importDone : strings.importFailed);
+    }
   }
 
   Widget _filterChip(AppStrings strings, String label, BookStatus? status) {
@@ -215,6 +402,50 @@ class _FavoriteRow extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 8),
+                  if (book.personalRating > 0 || book.note != null) ...<Widget>[
+                    Row(
+                      children: <Widget>[
+                        if (book.personalRating > 0)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              for (int i = 0; i < book.personalRating; i++)
+                                const Icon(
+                                  Icons.star_rounded,
+                                  size: 16,
+                                  color: AppColors.amber,
+                                ),
+                            ],
+                          ),
+                        if (book.note != null) ...<Widget>[
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.sticky_note_2_rounded,
+                            size: 16,
+                            color: AppColors.muted,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  if (book.progressPage > 0) ...<Widget>[
+                    Text(
+                      strings.progressLabel(book.progressPage, book.pageCount),
+                      style: AppTextStyles.textStyle14(color: AppColors.muted),
+                    ),
+                    if (book.progressFraction != null) ...<Widget>[
+                      const SizedBox(height: 6),
+                      LinearProgressIndicator(
+                        value: book.progressFraction,
+                        minHeight: 6,
+                        borderRadius: BorderRadius.circular(4),
+                        backgroundColor: AppColors.navyLight,
+                        color: AppColors.coral,
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                  ],
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -255,6 +486,11 @@ class _FavoriteRow extends StatelessWidget {
                   .toList(),
             ),
             IconButton(
+              tooltip: strings.myNote,
+              onPressed: () => showBookPersonalActions(context, book),
+              icon: const Icon(Icons.tune_rounded, color: AppColors.amber),
+            ),
+            IconButton(
               tooltip: strings.removeFromShelf,
               onPressed: () => context.read<FavoritesCubit>().remove(book.id),
               icon: const Icon(
@@ -264,6 +500,99 @@ class _FavoriteRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Yearly goal + streak card. Real local numbers only; tapping sets goal.
+class _GoalCard extends StatelessWidget {
+  const _GoalCard({required this.state});
+
+  final FavoritesState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final goal = state.yearlyGoal;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.navyCard,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.wood),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.flag_rounded, color: AppColors.coral),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  strings.readingGoal,
+                  style: AppTextStyles.textStyle16(fontWeight: FontWeight.w800),
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  final text = await showTextInputDialog(
+                    context,
+                    title: strings.setGoal,
+                    hint: strings.goalBooksPerYear,
+                    initial: goal > 0 ? '$goal' : '',
+                    keyboardType: TextInputType.number,
+                  );
+                  final value = int.tryParse(text ?? '');
+                  if (value != null && context.mounted) {
+                    await context.read<FavoritesCubit>().setYearlyGoal(value);
+                  }
+                },
+                child: Text(
+                  strings.setGoal,
+                  style: AppTextStyles.textStyle14(
+                    color: AppColors.coral,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (goal > 0) ...<Widget>[
+            Text(
+              strings.goalProgress(state.finishedThisYear, goal),
+              style: AppTextStyles.textStyle14(color: AppColors.muted),
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: (state.finishedThisYear / goal).clamp(0.0, 1.0),
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(4),
+              backgroundColor: AppColors.navyLight,
+              color: AppColors.amber,
+            ),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.local_fire_department_rounded,
+                size: 18,
+                color: AppColors.amber,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  state.streakDays > 0
+                      ? strings.streakLabel(state.streakDays)
+                      : strings.noStreakYet,
+                  style: AppTextStyles.textStyle14(color: AppColors.muted),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

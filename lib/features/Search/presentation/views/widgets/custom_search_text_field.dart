@@ -25,7 +25,7 @@ class CustomSearchTextField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       textInputAction: TextInputAction.search,
-      style: AppTextStyles.textStyle16(),
+      style: AppTextStyles.textStyle16(color: AppColors.cream),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.navyCard,

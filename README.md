@@ -1,6 +1,16 @@
 # Raff — رفّ | كتب مجانية
 
-Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.2.0+4`.
+Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.3.0+5`.
+
+
+## Features (2.3.0)
+
+- Pagination with explicit load-more for search and categories (quota-friendly, no prefetch), advanced search (title/author/ISBN qualifiers, language, sort, year window), and an offline first-page cache labelled with its real last-updated date; explicit 429 quota state.
+- Continue reading + per-book progress, yearly reading goal, reading streak, custom named shelves, per-book notes and personal rating, clipboard JSON backup export/import.
+- Book of the day (deterministic pick from real featured books), shelf-based suggestions, author-tap book lists, branded share card with copy/WhatsApp/email text sharing.
+- Reader surface with adjustable font and progress; the full Google Books preview opens externally (embedded preview needs a WebView package, not approved yet — stated in-app).
+- Settings: dark/light/system theme, reader font size, results language, clear cache, daily local reading reminder (flutter_local_notifications, inexact scheduling, owner-chosen time).
+- Arabic RTL default + English toggle throughout. No invented data or ratings; personal rating is the owner's own.
 
 ## Current Features
 
@@ -198,7 +208,7 @@ official link.
 ### Landing page (`docs/`)
 
 `docs/index.html` + circular `docs/favicon.svg` (Arabic-first with an
-English section, version 2.2.0, “Coming soon” download, «لا توجد
+English section, version 2.3.0, “Coming soon” download, «لا توجد
 تقييمات بعد», marked screenshot slots, honest «بكل وضوح» including the
 debug-signed disclosure). Publish via GitHub repo → Settings → Pages →
 deploy from branch `master`, folder `/docs`. Replace the screenshot

@@ -1,15 +1,17 @@
 import 'package:raff/core/localization/app_strings.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
-import 'package:raff/core/utils/constants.dart';
 import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/core/widgets/heart_button.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
+import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/features/Home/presentation/views/widgets/share_book_dialog.dart';
 import 'package:raff/features/Home/presentation/views/widgets/similar_book_list_view.dart';
 import 'package:raff/features/Library/data/models/favorite_book.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_state.dart';
+import 'package:raff/features/Library/presentation/views/widgets/book_personal_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -69,12 +71,19 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
           children: <Widget>[
             IconButton(
               onPressed: () => GoRouter.of(context).pop(),
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: AppColors.cream,
+                color: Theme.of(context).brightness == Brightness.light
+                    ? AppColors.navy
+                    : AppColors.cream,
               ),
             ),
             const Spacer(),
+            IconButton(
+              tooltip: strings.shareBook,
+              onPressed: () => showShareBookDialog(context, book),
+              icon: const Icon(Icons.share_rounded, color: AppColors.amber),
+            ),
             HeartButton(book: book),
           ],
         ),
@@ -100,12 +109,26 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
           style: AppTextStyles.textStyle30(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
-        Text(
-          book.displayAuthor.isEmpty
-              ? strings.unknownAuthor
-              : book.displayAuthor,
-          textAlign: TextAlign.center,
-          style: AppTextStyles.textStyle16(color: AppColors.muted),
+        InkWell(
+          onTap: book.displayAuthor.isEmpty
+              ? null
+              : () => GoRouter.of(context).push(
+                  AppRouter.authorBooksView,
+                  extra: <String, String?>{
+                    'author': (info.authors?.first ?? '').toString(),
+                    'excludeId': book.id,
+                  },
+                ),
+          child: Text(
+            book.displayAuthor.isEmpty
+                ? strings.unknownAuthor
+                : book.displayAuthor,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.textStyle16(
+              color: AppColors.amber,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
         if (metadata.isNotEmpty) ...<Widget>[
           const SizedBox(height: 18),
@@ -143,7 +166,9 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
             if (previewLink != null && previewLink.isNotEmpty) ...<Widget>[
               Expanded(
                 child: FilledButton.icon(
-                  onPressed: () => urlLauncher(context, previewLink),
+                  onPressed: () =>
+                      GoRouter.of(context)
+                          .push(AppRouter.readerView, extra: book),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.coral,
                     foregroundColor: AppColors.navy,
@@ -209,30 +234,49 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
             }
             return Padding(
               padding: const EdgeInsets.only(top: 18),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                children: BookStatus.values.map((status) {
-                  final selected = favorite.status == status;
-                  return ChoiceChip(
-                    label: Text(_statusLabel(strings, status)),
-                    selected: selected,
-                    onSelected: (_) => context.read<FavoritesCubit>().setStatus(
-                      favorite.id,
-                      status,
+              child: Column(
+                children: <Widget>[
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    children: BookStatus.values.map((status) {
+                      final selected = favorite.status == status;
+                      return ChoiceChip(
+                        label: Text(_statusLabel(strings, status)),
+                        selected: selected,
+                        onSelected: (_) => context
+                            .read<FavoritesCubit>()
+                            .setStatus(favorite.id, status),
+                        selectedColor: AppColors.amber,
+                        backgroundColor: AppColors.navyCard,
+                        labelStyle: TextStyle(
+                          color: selected ? AppColors.navy : AppColors.cream,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        side: BorderSide(
+                          color: selected ? AppColors.amber : AppColors.wood,
+                        ),
+                        showCheckmark: false,
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 10),
+                  TextButton.icon(
+                    onPressed: () => showBookPersonalActions(context, favorite),
+                    icon: const Icon(
+                      Icons.tune_rounded,
+                      color: AppColors.amber,
                     ),
-                    selectedColor: AppColors.amber,
-                    backgroundColor: AppColors.navyCard,
-                    labelStyle: TextStyle(
-                      color: selected ? AppColors.navy : AppColors.cream,
-                      fontWeight: FontWeight.w700,
+                    label: Text(
+                      '${strings.updateProgress} • ${strings.myNote} • '
+                      '${strings.myRating}',
+                      style: AppTextStyles.textStyle14(
+                        color: AppColors.amber,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    side: BorderSide(
-                      color: selected ? AppColors.amber : AppColors.wood,
-                    ),
-                    showCheckmark: false,
-                  );
-                }).toList(),
+                  ),
+                ],
               ),
             );
           },

@@ -136,6 +136,130 @@ class AppStrings {
   String get removeFromShelf => _pick('شيله من رفّي', 'Remove from my shelf');
   String get changeStatus => _pick('غيّر الحالة', 'Change status');
 
+  // Continue reading / progress / goal / stats.
+  String get continueReading => _pick('كمّل قراءة', 'Continue reading');
+  String progressLabel(int page, int? total) => total == null
+      ? _pick('وصلت لصفحة $page', 'Reached page $page')
+      : _pick('صفحة $page من $total', 'Page $page of $total');
+  String get updateProgress => _pick('حدّث تقدمك', 'Update progress');
+  String get currentPage => _pick('الصفحة الحالية', 'Current page');
+  String get save => _pick('احفظ', 'Save');
+  String get cancel => _pick('إلغاء', 'Cancel');
+  String get readingGoal => _pick('هدف القراءة', 'Reading goal');
+  String goalProgress(int done, int goal) => _pick(
+    'خلّصت $done من $goal كتاب السنة دي',
+    'Finished $done of $goal books this year',
+  );
+  String get setGoal => _pick('حدّد هدفك', 'Set your goal');
+  String get goalBooksPerYear => _pick('كتب في السنة', 'Books per year');
+  String streakLabel(int days) => _pick(
+    days == 1 ? 'يوم قراءة ورا بعض' : '$days أيام قراءة ورا بعض',
+    days == 1 ? '1-day reading streak' : '$days-day reading streak',
+  );
+  String get noStreakYet => _pick(
+    'ابدأ القراءة النهاردة واعمل أول سلسلة',
+    'Read today to start your first streak',
+  );
+
+  // Custom shelves / notes / personal rating.
+  String get myShelves => _pick('رفوفي', 'My shelves');
+  String get newShelf => _pick('رفّ جديد', 'New shelf');
+  String get shelfName => _pick('اسم الرفّ', 'Shelf name');
+  String get renameShelf => _pick('غيّر الاسم', 'Rename');
+  String get deleteShelf => _pick('احذف الرفّ', 'Delete shelf');
+  String get addToShelfNamed => _pick('حطه على رفّ', 'Put on a shelf');
+  String get myNote => _pick('ملاحظتي', 'My note');
+  String get noteHint =>
+      _pick('اكتب ملاحظتك عن الكتاب…', 'Write your note about this book…');
+  String get myRating => _pick('تقييمي الشخصي', 'My personal rating');
+  String get editNote => _pick('عدّل الملاحظة', 'Edit note');
+
+  // Backup.
+  String get backup => _pick('نسخة احتياطية', 'Backup');
+  String get exportBackup => _pick('تصدير الرفّ', 'Export shelf');
+  String get importBackup => _pick('استيراد رفّ', 'Import shelf');
+  String get exportHint => _pick(
+    'هننسخ رفّك كله كنص JSON — الصقه في مكان آمن عندك.',
+    'Your whole shelf will be copied as JSON text — paste it somewhere safe.',
+  );
+  String get importHint => _pick(
+    'الصق نص النسخة الاحتياطية هنا. الاستيراد هيبدّل رفّك الحالي.',
+    'Paste the backup text here. Importing replaces your current shelf.',
+  );
+  String get copied => _pick('اتنسخ ✅', 'Copied ✅');
+  String get importDone => _pick('الرفّ اتستورد ✅', 'Shelf imported ✅');
+  String get importFailed => _pick(
+    'النص ده مش نسخة احتياطية صالحة من رفّ.',
+    'That text is not a valid Raff backup.',
+  );
+  String get importConfirm => _pick('استورد وبدّل', 'Import & replace');
+
+  // Settings / reader / discovery / share / reminder.
+  String get settings => _pick('الإعدادات', 'Settings');
+  String get themeMode => _pick('المظهر', 'Appearance');
+  String get themeDark => _pick('ليلي', 'Dark');
+  String get themeLight => _pick('نهاري', 'Light');
+  String get themeSystem => _pick('حسب الجهاز', 'System');
+  String get readerFontSize => _pick('حجم خط القارئ', 'Reader font size');
+  String get resultsLanguage => _pick('لغة النتائج', 'Results language');
+  String get clearCache => _pick('مسح الكاش', 'Clear cache');
+  String get cacheCleared => _pick('الكاش اتمسح ✅', 'Cache cleared ✅');
+  String get dailyReminder =>
+      _pick('تذكير قراءة يومي', 'Daily reading reminder');
+  String get reminderTime => _pick('وقت التذكير', 'Reminder time');
+  String get reminderBody => _pick(
+    'رفّك مستنيك — كمّل قراءة النهاردة 📚',
+    'Your shelf is waiting — keep reading today 📚',
+  );
+  String get reminderPermissionDenied => _pick(
+    'الإشعارات مقفولة من إعدادات الجهاز، فعّلها عشان التذكير يوصلك.',
+    'Notifications are off in device settings — enable them for reminders.',
+  );
+  String get readerTitle => _pick('القارئ', 'Reader');
+  String get openPreviewExternal =>
+      _pick('افتح المعاينة في المتصفح', 'Open preview in browser');
+  String get readerHonestNote => _pick(
+    'المعاينة اللي فوق جاية من Google Books وبتتعرض جوه رفّ. توفرها وعدد صفحاتها بيحدده الناشر، فممكن كتاب يبقى من غير معاينة أصلًا.',
+    'The preview above comes from Google Books, shown inside Raff. '
+        'Availability and page count are set by the publisher, so some '
+        'books have no preview at all.',
+  );
+  String get previewLoading => _pick('بنحمّل المعاينة…', 'Loading preview…');
+  String get previewFailed => _pick(
+    'المعاينة ما حمّلتش جوه التطبيق. جرّب تاني أو افتحها في المتصفح.',
+    'The preview did not load in-app. Retry, or open it in the browser.',
+  );
+  String get previewUnavailable => _pick(
+    'مفيش معاينة متاحة للكتاب ده من Google Books.',
+    'No preview is available for this book from Google Books.',
+  );
+  String get retryPreview => _pick('حاول تاني', 'Retry');
+  String get noDescription => _pick(
+    'مفيش وصف متاح للكتاب ده من Google Books.',
+    'No description is available for this book from Google Books.',
+  );
+  String get bookOfTheDay => _pick('كتاب اليوم', 'Book of the day');
+  String get suggestionsForYou =>
+      _pick('مقترحات على ذوق رفّك', 'Suggested for your shelf');
+  String get authorBooks => _pick('كتب المؤلف', "Author's books");
+  String get shareBook => _pick('شارك الكتاب', 'Share book');
+  String get copyShareText => _pick('انسخ نص المشاركة', 'Copy share text');
+  String get shareViaWhatsApp => _pick('واتساب', 'WhatsApp');
+  String get shareViaEmail => _pick('إيميل', 'Email');
+  String get shareAsImage => _pick('شارك كصورة', 'Share as image');
+  String get shareImageFailed => _pick(
+    'مشاركة الصورة ما اشتغلتش، جرّب نسخ النص.',
+    'Image sharing did not work — try copying the text.',
+  );
+  String shareText(String title, String author, String? link) {
+    final by = author.isEmpty ? '' : _pick(' — $author', ' — $author');
+    final url = (link == null || link.isEmpty) ? '' : '\n$link';
+    return _pick(
+      '📚 $title$by\nمن رفّ — رفّك اللي شايل كل كتبك$url',
+      '📚 $title$by\nFrom Raff — your shelf, holding all your books$url',
+    );
+  }
+
   // Remote Config gates (maintenance / force update).
   String get maintenanceTitle =>
       _pick('الرفّ بيترتّب دلوقتي', 'The shelf is being tidied up');

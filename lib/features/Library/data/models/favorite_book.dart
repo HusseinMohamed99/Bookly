@@ -15,6 +15,8 @@ enum BookStatus {
   );
 }
 
+int _clampRating(int rating) => rating < 0 ? 0 : (rating > 5 ? 5 : rating);
+
 /// Minimal, offline-renderable copy of a book kept in رفّي.
 class FavoriteBook extends Equatable {
   const FavoriteBook({
@@ -25,6 +27,13 @@ class FavoriteBook extends Equatable {
     this.previewLink,
     this.category,
     this.status = BookStatus.shelf,
+    this.pageCount,
+    this.progressPage = 0,
+    this.note,
+    this.personalRating = 0,
+    this.shelfIds = const <String>[],
+    this.finishedAt,
+    this.lastOpenedAt,
   });
 
   final String id;
@@ -34,6 +43,32 @@ class FavoriteBook extends Equatable {
   final String? previewLink;
   final String? category;
   final BookStatus status;
+
+  /// Real page count from the API when known; progress percent is only
+  /// shown against this, never an invented total.
+  final int? pageCount;
+
+  /// Last page the owner reached (0 = not started).
+  final int progressPage;
+
+  /// Owner's own note and 0–5 personal rating (0 = unrated). Personal
+  /// only — never presented as a public/book rating.
+  final String? note;
+  final int personalRating;
+
+  /// Custom shelves this book stands on.
+  final List<String> shelfIds;
+
+  final DateTime? finishedAt;
+  final DateTime? lastOpenedAt;
+
+  double? get progressFraction {
+    final total = pageCount;
+    if (total == null || total <= 0) {
+      return null;
+    }
+    return (progressPage / total).clamp(0.0, 1.0);
+  }
 
   factory FavoriteBook.fromBook(BookModel book) {
     final info = book.volumeInfo;
@@ -50,6 +85,7 @@ class FavoriteBook extends Equatable {
       category: (categories != null && categories.isNotEmpty)
           ? categories.first
           : null,
+      pageCount: info.pageCount,
     );
   }
 
@@ -61,6 +97,15 @@ class FavoriteBook extends Equatable {
     previewLink: json['previewLink'] as String?,
     category: json['category'] as String?,
     status: BookStatus.fromName(json['status'] as String?),
+    pageCount: json['pageCount'] as int?,
+    progressPage: json['progressPage'] as int? ?? 0,
+    note: json['note'] as String?,
+    personalRating: _clampRating(json['personalRating'] as int? ?? 0),
+    shelfIds: (json['shelfIds'] as List<dynamic>? ?? const <dynamic>[])
+        .whereType<String>()
+        .toList(),
+    finishedAt: DateTime.tryParse(json['finishedAt'] as String? ?? ''),
+    lastOpenedAt: DateTime.tryParse(json['lastOpenedAt'] as String? ?? ''),
   );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -71,9 +116,27 @@ class FavoriteBook extends Equatable {
     'previewLink': previewLink,
     'category': category,
     'status': status.name,
+    'pageCount': pageCount,
+    'progressPage': progressPage,
+    'note': note,
+    'personalRating': personalRating,
+    'shelfIds': shelfIds,
+    'finishedAt': finishedAt?.toIso8601String(),
+    'lastOpenedAt': lastOpenedAt?.toIso8601String(),
   };
 
-  FavoriteBook copyWith({BookStatus? status}) => FavoriteBook(
+  FavoriteBook copyWith({
+    BookStatus? status,
+    int? pageCount,
+    int? progressPage,
+    String? note,
+    bool clearNote = false,
+    int? personalRating,
+    List<String>? shelfIds,
+    DateTime? finishedAt,
+    bool clearFinishedAt = false,
+    DateTime? lastOpenedAt,
+  }) => FavoriteBook(
     id: id,
     title: title,
     author: author,
@@ -81,6 +144,13 @@ class FavoriteBook extends Equatable {
     previewLink: previewLink,
     category: category,
     status: status ?? this.status,
+    pageCount: pageCount ?? this.pageCount,
+    progressPage: progressPage ?? this.progressPage,
+    note: clearNote ? null : (note ?? this.note),
+    personalRating: personalRating ?? this.personalRating,
+    shelfIds: shelfIds ?? this.shelfIds,
+    finishedAt: clearFinishedAt ? null : (finishedAt ?? this.finishedAt),
+    lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
   );
 
   /// Rebuilds a [BookModel] so the details screen can open from رفّي.
@@ -95,6 +165,7 @@ class FavoriteBook extends Equatable {
           ? null
           : ImageLinks(smallThumbnail: thumbnail, thumbnail: thumbnail),
       previewLink: previewLink,
+      pageCount: pageCount,
     ),
   );
 
@@ -107,5 +178,12 @@ class FavoriteBook extends Equatable {
     previewLink,
     category,
     status,
+    pageCount,
+    progressPage,
+    note,
+    personalRating,
+    shelfIds,
+    finishedAt,
+    lastOpenedAt,
   ];
 }

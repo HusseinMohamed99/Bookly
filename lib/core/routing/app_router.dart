@@ -4,7 +4,10 @@ import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:raff/features/Home/presentation/view_model/similar_books_cubit/similar_books_cubit.dart';
 import 'package:raff/features/Home/presentation/views/book_details_view.dart';
 import 'package:raff/features/Home/presentation/views/home_view.dart';
+import 'package:raff/features/Discovery/presentation/views/author_books_view.dart';
+import 'package:raff/features/Reader/presentation/views/reader_view.dart';
 import 'package:raff/features/Search/presentation/views/search_view.dart';
+import 'package:raff/features/Settings/presentation/views/settings_view.dart';
 import 'package:raff/features/Splash/presentation/views/splash_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +16,9 @@ abstract class AppRouter {
   static const homeView = '/homeView';
   static const bookDetailsView = '/bookDetailsView';
   static const searchView = '/searchView';
+  static const settingsView = '/settingsView';
+  static const readerView = '/readerView';
+  static const authorBooksView = '/authorBooksView';
 
   static final router = GoRouter(
     routes: <RouteBase>[
@@ -28,6 +34,25 @@ abstract class AppRouter {
       GoRoute(
         path: searchView,
         builder: (context, state) => const SearchView(),
+      ),
+      GoRoute(
+        path: settingsView,
+        builder: (context, state) => const SettingsView(),
+      ),
+      GoRoute(
+        path: readerView,
+        builder: (context, state) =>
+            ReaderView(bookModel: state.extra as BookModel),
+      ),
+      GoRoute(
+        path: authorBooksView,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, String?>;
+          return AuthorBooksView(
+            author: extra['author'] ?? '',
+            excludeId: extra['excludeId'],
+          );
+        },
       ),
     ],
   );

@@ -3,6 +3,49 @@ import 'package:flutter/material.dart';
 
 /// Night Shelf (رفّ الليل) theme.
 abstract class AppTheme {
+  /// Light mode keeps the wooden Night-Shelf furniture (navy cards) on a
+  /// cream wall, so identity survives while the room gets daylight.
+  static ThemeData get light {
+    const colorScheme = ColorScheme.light(
+      primary: AppColors.coral,
+      onPrimary: AppColors.navy,
+      secondary: AppColors.amber,
+      onSecondary: AppColors.navy,
+      surface: AppColors.cream,
+      onSurface: AppColors.navy,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: const Color(0xffF7EEDD),
+      textTheme: const TextTheme(
+        bodyLarge: TextStyle(color: AppColors.navy),
+        bodyMedium: TextStyle(color: AppColors.navy),
+        bodySmall: TextStyle(color: AppColors.woodDark),
+        titleLarge: TextStyle(color: AppColors.navy),
+        titleMedium: TextStyle(color: AppColors.navy),
+        labelLarge: TextStyle(color: AppColors.navy),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: AppColors.cream,
+        indicatorColor: AppColors.coral,
+        labelTextStyle: WidgetStatePropertyAll<TextStyle>(
+          TextStyle(color: AppColors.navy, fontWeight: FontWeight.w700),
+        ),
+        iconTheme: WidgetStatePropertyAll<IconThemeData>(
+          IconThemeData(color: AppColors.navy),
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        backgroundColor: AppColors.navyCard,
+        selectedColor: AppColors.coral,
+        labelStyle: TextStyle(color: AppColors.cream),
+        side: BorderSide(color: AppColors.wood),
+      ),
+    );
+  }
+
   static ThemeData get dark {
     // Alexandria/Amiri are deferred binary assets; the platform default
     // family is used until the owner adds the font files.

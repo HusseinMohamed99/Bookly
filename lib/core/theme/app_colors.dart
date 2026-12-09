@@ -8,7 +8,9 @@ class AppColors {
   static const Color coral = Color(0xffEF8262);
   static const Color amber = Color(0xffE8A33D);
   static const Color cream = Color(0xffF3E5D0);
-  static const Color muted = Color(0xffB9B0D6);
+
+  /// Mid lavender readable on both navy cards and the cream wall.
+  static const Color muted = Color(0xff9A8FC2);
   static const Color wood = Color(0xff8A5A33);
   static const Color woodDark = Color(0xff5C3A1E);
 

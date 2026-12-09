@@ -25,8 +25,11 @@ h2{color:#F4C95D;font-size:clamp(1.4rem,4.5vw,2rem)}
 .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
 .banner{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
 .banner .icon{width:84px;height:84px}
-.shots{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-.shot{width:min(220px,100%);aspect-ratio:9/19;border:2px dashed #EF8262;border-radius:28px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:#CFC8E8;background:#17112B}
+.shots{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+figure{margin:0}
+.shot{width:min(220px,100%);border:2px solid #322A55;border-radius:28px;padding:10px;background:#17112B;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.shot img{width:100%;height:auto;border-radius:20px;display:block;border:1px solid #2A2248}
+.shot figcaption{font-size:.92rem;color:#CFC8E8;text-align:center;line-height:1.4}
 table{width:100%;border-collapse:collapse}
 td{padding:10px 6px;border-bottom:1px solid #322A55;vertical-align:top}
 td:first-child{color:#CFC8E8;width:42%}
@@ -42,7 +45,7 @@ a{color:#EF8262}
   <h1>Raff — رفّ</h1>
   <p class="tagline">رفّ الليل… كتب مجانية على رفّك</p>
   <p>تصفّح كتبًا مجانية، ابحث عن كتابك الجاي، واحفظ اللي يعجبك على رفّك الخاص.</p>
-  <span class="btn disabled" aria-disabled="true">Coming soon — قريبًا</span>
+  <a class="btn" href="https://github.com/HusseinMohamed99/Bookly/releases/tag/v2.3.0">تنزيل للأندرويد — v2.3.0 (APK)</a>
   <p class="rating">لا توجد تقييمات بعد</p>
 </header>
 
@@ -73,12 +76,23 @@ a{color:#EF8262}
     <div class="card"><strong>📖 تفاصيل الكتاب</strong><p>الغلاف والوصف وعدد الصفحات والناشر — ومعاينة لما تكون متاحة.</p></div>
   </div>
   <h2>لقطات من التطبيق</h2>
-  <!-- Screenshot slots: replace each .shot with a real device screenshot before publishing. See README-slots.md -->
   <div class="shots">
-    <figure class="shot">لقطة شاشة حقيقية قريبًا<br>الرئيسية</figure>
-    <figure class="shot">لقطة شاشة حقيقية قريبًا<br>البحث</figure>
-    <figure class="shot">لقطة شاشة حقيقية قريبًا<br>تفاصيل الكتاب</figure>
-    <figure class="shot">لقطة شاشة حقيقية قريبًا<br>رفّي</figure>
+    <figure class="shot">
+      <img src="screenshots/01-home.png" alt="لقطة شاشة للشاشة الرئيسية في تطبيق رفّ باللغة العربية" loading="lazy">
+      <figcaption>الرئيسية — أرفف وتصنيفات جاهزة</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/02-search.png" alt="لقطة شاشة لشاشة البحث والفلاتر في تطبيق رفّ" loading="lazy">
+      <figcaption>البحث — فلاتر ونتائج حقيقية</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/03-details.png" alt="لقطة شاشة لتفاصيل الكتاب في تطبيق رفّ" loading="lazy">
+      <figcaption>تفاصيل الكتاب — بيانات حقيقية ومعاينة</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/04-my-shelf.png" alt="لقطة شاشة لمكتبة رفّي وهدف القراءة" loading="lazy">
+      <figcaption>رفّي — مكتبتك وهدفك وسلسلتك</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -86,8 +100,8 @@ a{color:#EF8262}
   <h2>بيانات التطبيق</h2>
   <div class="card"><table>
     <tr><td>الإصدار</td><td>2.3.0</td></tr>
-    <tr><td>الحجم</td><td><!-- APK_SIZE -->قيد القياس</td></tr>
-    <tr><td>آخر تحديث</td><td>قيد الإصدار — لم يُنشر بعد</td></tr>
+    <tr><td>الحجم</td><td>68.4 ميجابايت (APK)</td></tr>
+    <tr><td>آخر تحديث</td><td>9 ديسمبر 2026</td></tr>
     <tr><td>أندرويد</td><td>7.0 أو أحدث</td></tr>
     <tr><td>iOS</td><td>قيد التجهيز</td></tr>
     <tr><td>عدد التنزيلات</td><td>لا توجد تنزيلات بعد</td></tr>
@@ -99,20 +113,20 @@ a{color:#EF8262}
 <section>
   <h2>بكل وضوح</h2>
   <div class="card">
-    <p>التطبيق لسه مش منشور على أي متجر، وزر التنزيل «قريبًا» لحد ما يتوفر رابط رسمي. نسخة الأندرويد التجريبية الحالية موقّعة بمفتاح تطوير (debug-signed) وليست نسخة متجر. الكتب وبياناتها من Google Books API وبتحتاج اتصال بالإنترنت، وبعض الكتب قد لا تتوفر لها معاينة، والمعاينة الكاملة بتتفتح في Google Books. رفّك وملاحظاتك وتقدمك محفوظة على جهازك، والنسخة الاحتياطية نص تنسخه بنفسك.</p>
+    <p>التطبيق لسه مش منشور على Google Play أو App Store، والتنزيل الرسمي للأندرويد متاح مباشرة عبر GitHub Releases (الإصدار 2.3.0). ملف الـ APK موقّع بمفتاح إصدار خاص بتطبيق رفّ (release keystore) مش بمفتاح المتجر، عشان كده أندرويد ممكن يطلب تأكيد التثبيت من خارج المتجر، واتجرّب عمليًا على محاكي أندرويد. الكتب وبياناتها من Google Books API وبتحتاج اتصال بالإنترنت، وبعض الكتب قد لا تتوفر لها معاينة. رفّك وملاحظاتك وتقدمك محفوظة على جهازك، والنسخة الاحتياطية نص تنسخه بنفسك.</p>
   </div>
 </section>
 
 <section class="en" lang="en">
   <h2>About Raff</h2>
   <div class="card">
-    <p>Raff (رفّ, “shelf”) is a free-ebooks browser: browse categories, search Google Books, and keep favorites on custom shelves with notes, personal ratings, reading progress, a yearly goal and streak, discovery picks, a daily reminder, and shelf backup. Arabic-first with a one-tap English toggle. Not on any store yet — download is <strong>Coming soon</strong>, and there are no ratings yet.</p>
+    <p>Raff (رفّ, “shelf”) is a free-ebooks browser: browse categories, search Google Books, and keep favorites on custom shelves with notes, personal ratings, reading progress, a yearly goal and streak, discovery picks, a daily reminder, and shelf backup. Arabic-first with a one-tap English toggle. Not on Google Play or the App Store yet — the v2.3.0 Android APK is signed with Raff’s own release keystore (not store-distributed), verified on an Android emulator, and published on GitHub Releases; there are no ratings yet.</p>
   </div>
 </section>
 
 <footer>
   <p>الدعم والتواصل: <a href="https://github.com/HusseinMohamed99/Bookly">GitHub — HusseinMohamed99/Bookly</a></p>
-  <span class="btn disabled" aria-disabled="true">Coming soon — قريبًا</span>
+  <a class="btn" href="https://github.com/HusseinMohamed99/Bookly/releases/tag/v2.3.0">تنزيل للأندرويد — v2.3.0 (APK)</a>
   <p>Raff — رفّ · 2.3.0</p>
 </footer>
 </div>

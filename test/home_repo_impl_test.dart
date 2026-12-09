@@ -58,9 +58,9 @@ void main() {
         expect(featured.isRight(), isTrue);
         expect(similar.isRight(), isTrue);
         expect(apiService.requestedEndpoints, <String>[
-          'volumes?q=subject:programming&filter=free-ebooks&maxResults=20'
+          'volumes?q=subject:computers&filter=free-ebooks&maxResults=20'
               '&orderBy=newest',
-          'volumes?q=subject:programming&filter=free-ebooks&maxResults=20'
+          'volumes?q=subject:computers&filter=free-ebooks&maxResults=20'
               '&orderBy=relevance',
           'volumes?q=subject:Computers&filter=free-ebooks&maxResults=20'
               '&orderBy=relevance',

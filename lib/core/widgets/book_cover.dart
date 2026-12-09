@@ -25,7 +25,12 @@ class BookCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = imageUrl;
+    final raw = imageUrl?.trim();
+    // Google Books returns http:// cover URLs, which Android 9+ blocks as
+    // cleartext traffic; upgrade them to https:// here as a single choke point.
+    final url = (raw != null && raw.startsWith('http://'))
+        ? 'https://${raw.substring(7)}'
+        : raw;
     final child = (url == null || url.isEmpty)
         ? _CoverFallback(title: title, radius: radius)
         : CachedNetworkImage(

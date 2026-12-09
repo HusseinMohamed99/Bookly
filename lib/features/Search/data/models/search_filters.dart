@@ -65,7 +65,9 @@ class SearchFilters extends Equatable {
     final published = book.volumeInfo.publishedDate;
     final year = published == null
         ? null
-        : int.tryParse(published.substring(0, published.length.clamp(0, 4)));
+        : int.tryParse(
+            published.substring(0, published.length < 4 ? published.length : 4),
+          );
     if (year == null) {
       return false;
     }

@@ -14,12 +14,13 @@ class BookCategory {
   String label(bool isArabic) => isArabic ? arabicLabel : englishLabel;
 }
 
-/// Default shelf shown on first launch (the original Bookly feed).
-const String defaultCategoryQuery = 'programming';
+/// Default shelf shown on first launch (Google Books uses `computers` for
+/// programming free-ebooks; `subject:programming` returns 0 free-ebooks).
+const String defaultCategoryQuery = 'computers';
 
 const List<BookCategory> bookCategories = <BookCategory>[
   BookCategory(
-    query: 'programming',
+    query: 'computers',
     arabicLabel: 'برمجة',
     englishLabel: 'Programming',
   ),

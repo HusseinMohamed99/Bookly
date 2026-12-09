@@ -70,13 +70,13 @@ extension BookModelDisplay on BookModel {
 
   String? get thumbnailUrl {
     final thumbnail = volumeInfo.imageLinks?.thumbnail;
-    if (thumbnail != null && thumbnail.isNotEmpty) {
-      return thumbnail;
+    final raw = (thumbnail != null && thumbnail.isNotEmpty)
+        ? thumbnail
+        : volumeInfo.imageLinks?.smallThumbnail;
+    if (raw == null || raw.isEmpty) {
+      return null;
     }
-    final smallThumbnail = volumeInfo.imageLinks?.smallThumbnail;
-    return (smallThumbnail == null || smallThumbnail.isEmpty)
-        ? null
-        : smallThumbnail;
+    return raw.startsWith('http://') ? 'https://${raw.substring(7)}' : raw;
   }
 
   /// Stable identity for favorites: API id, falling back to the title.

@@ -119,5 +119,21 @@ void main() {
         'https://example.com/only-thumb.jpg',
       );
     });
+
+    test('thumbnailUrl upgrades cleartext http cover URLs to https', () {
+      final book = BookModel.fromJson(<String, dynamic>{
+        'id': 'vol-http',
+        'volumeInfo': <String, dynamic>{
+          'title': 'HTTP Cover',
+          'imageLinks': <String, dynamic>{
+            'thumbnail': 'http://books.google.com/books/content?id=123',
+          },
+        },
+      });
+      expect(
+        book.thumbnailUrl,
+        'https://books.google.com/books/content?id=123',
+      );
+    });
   });
 }

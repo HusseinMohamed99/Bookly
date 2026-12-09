@@ -13,11 +13,10 @@ import 'package:raff/features/Search/data/models/search_filters.dart';
 /// network or the daily quota fails, the cached page is served instead
 /// (labelled by the UI with «آخر تحديث») rather than an empty shelf.
 class HomeRepoImpl implements HomeRepo {
-  HomeRepoImpl(this.apiService, {AppCacheStore? cacheStore})
-    : _cacheStore = cacheStore;
+  HomeRepoImpl(this.apiService, {this.cacheStore});
 
   final ApiService apiService;
-  final AppCacheStore? _cacheStore;
+  final AppCacheStore? cacheStore;
 
   static const int pageSize = 20;
 
@@ -157,13 +156,13 @@ class HomeRepoImpl implements HomeRepo {
         startIndex: startIndex,
       );
       if (startIndex == 0) {
-        await _cacheStore?.savePage(cacheKey, page);
+        await cacheStore?.savePage(cacheKey, page);
       }
       return right(page);
     } catch (e) {
       // Offline/quota fallback: serve the last real first page, labelled.
       if (startIndex == 0) {
-        final cached = _cacheStore?.readPage(cacheKey);
+        final cached = cacheStore?.readPage(cacheKey);
         if (cached != null) {
           return right(cached);
         }

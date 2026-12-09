@@ -12,9 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// is shared, so a shelf is fetched once per category and further pages
 /// only on the owner's tap — never prefetched.
 class NewestBookCubit extends Cubit<NewestBookState> {
-  NewestBookCubit(this.homeRepo, {SharedPreferences? preferences})
-    : _preferences = preferences,
-      super(const NewestBookInitial());
+  NewestBookCubit(this.homeRepo, [this._preferences])
+    : super(const NewestBookInitial());
 
   static NewestBookCubit get(BuildContext context) => BlocProvider.of(context);
 

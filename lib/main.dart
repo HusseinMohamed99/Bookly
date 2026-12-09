@@ -50,10 +50,12 @@ class MyApp extends StatelessWidget {
           create: (context) => LocaleCubit(preferences),
         ),
         BlocProvider<FeaturedBooksCubit>(
-          create: (context) => FeaturedBooksCubit(homeRepo)..getFeaturedBooks(),
+          create: (context) =>
+              FeaturedBooksCubit(homeRepo, preferences)..getFeaturedBooks(),
         ),
         BlocProvider<NewestBookCubit>(
-          create: (context) => NewestBookCubit(homeRepo)..getNewestBooks(),
+          create: (context) =>
+              NewestBookCubit(homeRepo, preferences)..getNewestBooks(),
         ),
         BlocProvider<SearchCubit>(
           create: (context) => SearchCubit(homeRepo, preferences),

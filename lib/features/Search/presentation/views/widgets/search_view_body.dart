@@ -4,6 +4,7 @@ import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/features/Home/presentation/views/widgets/custom_app_bar.dart';
 import 'package:raff/features/Search/presentation/view_model/search_cubit/search_cubit.dart';
 import 'package:raff/features/Search/presentation/views/widgets/custom_search_text_field.dart';
+import 'package:raff/features/Search/presentation/views/widgets/search_filter_chips.dart';
 import 'package:raff/features/Search/presentation/views/widgets/search_result_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -61,6 +62,8 @@ class _SearchViewBodyState extends State<SearchViewBody> {
             context.read<SearchCubit>().onQueryChanged('');
           },
         ),
+        const SizedBox(height: 16),
+        const SearchFilterChips(),
         const SizedBox(height: 24),
         SearchResultListView(onRecentTap: _runSearch),
       ],

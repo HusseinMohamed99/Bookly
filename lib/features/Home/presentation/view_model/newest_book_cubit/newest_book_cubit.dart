@@ -1,21 +1,30 @@
-import 'package:raff/core/utils/book_categories.dart';
-import 'package:raff/features/Home/data/models/book_model/book_model.dart';
-import 'package:raff/features/Home/data/models/repos/home_repo.dart';
-import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:raff/core/utils/book_categories.dart';
+import 'package:raff/features/Home/data/models/book_model/book_model.dart';
+import 'package:raff/features/Home/data/models/book_page.dart';
+import 'package:raff/features/Home/data/models/repos/home_repo.dart';
+import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+/// Newest shelf (newest first).
+/// In-memory per-category cache + explicit load-more: the daily API quota
+/// is shared, so a shelf is fetched once per category and further pages
+/// only on the owner's tap — never prefetched.
 class NewestBookCubit extends Cubit<NewestBookState> {
-  NewestBookCubit(this.homeRepo) : super(const NewestBookInitial());
+  NewestBookCubit(this.homeRepo, [this._preferences])
+    : super(const NewestBookInitial());
 
   static NewestBookCubit get(BuildContext context) => BlocProvider.of(context);
 
   final HomeRepo homeRepo;
+  final SharedPreferences? _preferences;
 
-  /// In-memory per-category cache (shared daily API quota).
-  final Map<String, List<BookModel>> _cache = <String, List<BookModel>>{};
+  final Map<String, BookPage> _cache = <String, BookPage>{};
 
   String currentCategory = defaultCategoryQuery;
+
+  String? get _language => _preferences?.getString('raff_results_language');
 
   Future<void> getNewestBooks({
     String? category,
@@ -25,17 +34,73 @@ class NewestBookCubit extends Cubit<NewestBookState> {
     currentCategory = selected;
     final cached = _cache[selected];
     if (!forceRefresh && cached != null) {
-      emit(NewestBookSuccess(cached));
+      emit(_loaded(cached));
       return;
     }
     emit(const NewestBookLoading());
-    final result = await homeRepo.getNewestBooks(category: selected);
+    final result = await homeRepo.getNewestBooks(
+      category: selected,
+      language: _language,
+    );
     if (isClosed) {
       return;
     }
-    result.fold((failure) => emit(NewestBookFailure(failure.message)), (books) {
-      _cache[selected] = books;
-      emit(NewestBookSuccess(books));
+    result.fold((failure) => emit(NewestBookFailure(failure.message)), (page) {
+      _cache[selected] = page;
+      emit(_loaded(page));
     });
   }
+
+  /// Next page for the current category, appended without duplicates.
+  /// A failure keeps the books already shown and reports inline.
+  Future<void> loadMore() async {
+    final current = state;
+    if (current is! NewestBookSuccess ||
+        !current.hasMore ||
+        current.loadingMore) {
+      return;
+    }
+    final page = _cache[currentCategory];
+    if (page == null) {
+      return;
+    }
+    emit(_loaded(page, loadingMore: true));
+    final result = await homeRepo.getNewestBooks(
+      category: currentCategory,
+      startIndex: page.startIndex + page.books.length,
+      language: _language,
+    );
+    if (isClosed) {
+      return;
+    }
+    result.fold(
+      (failure) => emit(_loaded(page, loadMoreError: failure.message)),
+      (next) {
+        final seen = page.books.map((book) => book.favoriteId).toSet();
+        final merged = BookPage(
+          books: <BookModel>[
+            ...page.books,
+            ...next.books.where((book) => seen.add(book.favoriteId)),
+          ],
+          totalItems: next.totalItems,
+          startIndex: 0,
+        );
+        _cache[currentCategory] = merged;
+        emit(_loaded(merged));
+      },
+    );
+  }
+
+  NewestBookSuccess _loaded(
+    BookPage page, {
+    bool loadingMore = false,
+    String? loadMoreError,
+  }) => NewestBookSuccess(
+    page.books,
+    hasMore: page.hasMore,
+    loadingMore: loadingMore,
+    fromCache: page.fromCache,
+    cachedAt: page.cachedAt,
+    loadMoreError: loadMoreError,
+  );
 }

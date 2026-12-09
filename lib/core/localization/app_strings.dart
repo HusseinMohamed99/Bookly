@@ -64,6 +64,46 @@ class AppStrings {
     'Type a book or author name and we will search the shelves.',
   );
 
+  // Pagination / offline cache.
+  String get loadMore => _pick('حمّل المزيد', 'Load more');
+  String get loadingMore => _pick('بنحمّل…', 'Loading…');
+  String lastUpdated(DateTime? at) {
+    if (at == null) {
+      return _pick(
+        'نسخة محفوظة — آخر تحديث غير معروف',
+        'Saved copy — last update unknown',
+      );
+    }
+    final date =
+        '${at.year}-${at.month.toString().padLeft(2, '0')}-'
+        '${at.day.toString().padLeft(2, '0')}';
+    return _pick(
+      'نسخة محفوظة على جهازك — آخر تحديث $date',
+      'Saved on your device — last updated $date',
+    );
+  }
+
+  String get quotaReached => _pick(
+    'كوتا الكتب لليوم خلصت. جرّب تاني بكرة، ورفّك المحفوظ شغال عادي.',
+    "Today's book quota is used up. Try again tomorrow — your saved "
+        'shelf still works.',
+  );
+
+  // Advanced search filters.
+  String get filterFieldAll => _pick('الكل', 'All');
+  String get filterFieldTitle => _pick('العنوان', 'Title');
+  String get filterFieldAuthor => _pick('المؤلف', 'Author');
+  String get filterFieldIsbn => 'ISBN';
+  String get filterLanguageAny => _pick('أي لغة', 'Any language');
+  String get filterLanguageArabic => _pick('عربي', 'Arabic');
+  String get filterLanguageEnglish => _pick('إنجليزي', 'English');
+  String get sortRelevance => _pick('الأكثر صلة', 'Most relevant');
+  String get sortNewest => _pick('الأحدث', 'Newest');
+  String get yearAny => _pick('أي سنة', 'Any year');
+  String get yearFrom2020 => _pick('2020 فأحدث', '2020 or newer');
+  String get yearFrom2010 => _pick('2010–2019', '2010–2019');
+  String get yearBefore2010 => _pick('قبل 2010', 'Before 2010');
+
   // Details.
   String get readPreview => _pick('اقرأ المعاينة', 'Read preview');
   String get addToShelf => _pick('حطه على رفّي', 'Put it on my shelf');

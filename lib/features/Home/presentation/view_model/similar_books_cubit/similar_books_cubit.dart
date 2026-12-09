@@ -30,7 +30,7 @@ class SimilarBooksCubit extends Cubit<SimilarBooksState> {
     }
     result.fold(
       (failure) => emit(SimilarBooksError(failure.message)),
-      (books) => emit(SimilarBooksLoaded(books)),
+      (page) => emit(SimilarBooksLoaded(page.books)),
     );
   }
 

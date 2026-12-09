@@ -199,3 +199,97 @@ class ShelfShimmer extends StatelessWidget {
     );
   }
 }
+
+/// Honest offline label: shown only when results came from the on-device
+/// cache (network/quota failure), with the real cache date.
+class CacheBanner extends StatelessWidget {
+  const CacheBanner({super.key, required this.cachedAt});
+
+  final DateTime? cachedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.navyCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.wood),
+      ),
+      child: Row(
+        children: <Widget>[
+          const Icon(Icons.cloud_off_rounded, size: 18, color: AppColors.amber),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              strings.lastUpdated(cachedAt),
+              style: AppTextStyles.textStyle14(color: AppColors.muted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Explicit load-more (quota-friendly: never auto-prefetch). Shows the
+/// inline error from a failed page without hiding loaded books.
+class LoadMoreButton extends StatelessWidget {
+  const LoadMoreButton({
+    super.key,
+    required this.loading,
+    required this.onPressed,
+    this.error,
+  });
+
+  final bool loading;
+  final VoidCallback onPressed;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Column(
+        children: <Widget>[
+          if (error != null) ...<Widget>[
+            Text(
+              error!,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.textStyle14(color: AppColors.coral),
+            ),
+            const SizedBox(height: 8),
+          ],
+          OutlinedButton.icon(
+            onPressed: loading ? null : onPressed,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.amber,
+              side: const BorderSide(color: AppColors.wood),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: loading
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.amber,
+                    ),
+                  )
+                : const Icon(Icons.expand_more_rounded),
+            label: Text(
+              loading ? strings.loadingMore : strings.loadMore,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

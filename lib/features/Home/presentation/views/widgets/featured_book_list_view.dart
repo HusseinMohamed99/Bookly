@@ -18,7 +18,19 @@ class FeaturedBooksListView extends StatelessWidget {
           if (state.books.isEmpty) {
             return ShelfEmptyView(message: strings.emptyShelf);
           }
-          return BookShelfRow(books: state.books);
+          return Column(
+            children: <Widget>[
+              if (state.fromCache) CacheBanner(cachedAt: state.cachedAt),
+              BookShelfRow(books: state.books),
+              if (state.hasMore || state.loadMoreError != null)
+                LoadMoreButton(
+                  loading: state.loadingMore,
+                  error: state.loadMoreError,
+                  onPressed: () =>
+                      context.read<FeaturedBooksCubit>().loadMore(),
+                ),
+            ],
+          );
         }
         if (state is FeaturedBooksError) {
           return ShelfErrorView(

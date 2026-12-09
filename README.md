@@ -52,8 +52,8 @@ the platform default family is used until they are added.
 ### Run Locally
 
 ```bash
-git clone https://github.com/HusseinMohamed99/Bookly.git
-cd Bookly
+git clone https://github.com/HusseinMohamed99/Raff.git
+cd Raff
 flutter pub get
 flutter run --dart-define=GOOGLE_BOOKS_API_KEY=<your_api_key>
 ```

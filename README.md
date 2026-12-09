@@ -7,8 +7,8 @@ Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Boo
 
 - Pagination with explicit load-more for search and categories (quota-friendly, no prefetch), advanced search (title/author/ISBN qualifiers, language, sort, year window), and an offline first-page cache labelled with its real last-updated date; explicit 429 quota state.
 - Continue reading + per-book progress, yearly reading goal, reading streak, custom named shelves, per-book notes and personal rating, clipboard JSON backup export/import.
-- Book of the day (deterministic pick from real featured books), shelf-based suggestions, author-tap book lists, branded share card with copy/WhatsApp/email text sharing.
-- Reader surface with adjustable font and progress; the full Google Books preview opens externally (embedded preview needs a WebView package, not approved yet — stated in-app).
+- Book of the day (deterministic pick from real featured books), shelf-based suggestions, author-tap book lists, branded share card shared as a PNG image via share_plus, plus copy/WhatsApp/email text sharing.
+- Embedded reader (webview_flutter) showing the Google Books preview inside the app when the publisher allows it, with adjustable font, progress, honest no-preview state, and open-in-browser fallback.
 - Settings: dark/light/system theme, reader font size, results language, clear cache, daily local reading reminder (flutter_local_notifications, inexact scheduling, owner-chosen time).
 - Arabic RTL default + English toggle throughout. No invented data or ratings; personal rating is the owner's own.
 
@@ -38,7 +38,7 @@ the platform default family is used until they are added.
 - **Networking & Error Handling**: `dio`, `dartz`, `equatable`
 - **Dependency Injection**: `get_it`
 - **Local Storage**: `shared_preferences`
-- **UI & Utilities**: `cached_network_image`, `flutter_svg`, `shimmer`, `url_launcher`, `flutter_localizations` (SDK)
+- **UI & Utilities**: `cached_network_image`, `flutter_svg`, `shimmer`, `url_launcher`, `webview_flutter`, `share_plus`, `flutter_local_notifications`, `flutter_localizations` (SDK)
 - **Infra (guarded, dart-define only)**: `firebase_core`, `firebase_remote_config`, `sentry_flutter`
 
 ## Getting Started

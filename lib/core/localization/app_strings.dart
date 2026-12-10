@@ -260,6 +260,74 @@ class AppStrings {
     );
   }
 
+  // Onboarding (first run).
+  String get onboardingSkip => _pick('تخطّي', 'Skip');
+  String get onboardingNext => _pick('التالي', 'Next');
+  String get onboardingStart => _pick('ابدأ القراءة', 'Start reading');
+  String get onboarding1Title =>
+      _pick('رفّك اللي شايل كل كتبك', 'Your shelf, holding all your books');
+  String get onboarding1Body => _pick(
+    'تصفّح كتب مجانية حقيقية من Google Books بتصنيفات جاهزة وبحث متقدم.',
+    'Browse real free books from Google Books with ready categories and advanced search.',
+  );
+  String get onboarding2Title =>
+      _pick('رتّب قراءتك على ذوقك', 'Organize reading your way');
+  String get onboarding2Body => _pick(
+    'رفوف بأسماء من اختيارك، ملاحظات وتقييم شخصي، وتقدم قراءة وهدف سنوي.',
+    'Shelves you name, notes and personal ratings, reading progress and a yearly goal.',
+  );
+  String get onboarding3Title =>
+      _pick('اقرأ جوه التطبيق', 'Read inside the app');
+  String get onboarding3Body => _pick(
+    'معاينة الكتاب بتتعرض جوه رفّ لما الناشر يسمح، ورفّك محفوظ على جهازك ويشتغل من غير نت.',
+    'Book previews show inside Raff when the publisher allows, and your shelf stays on your device and works offline.',
+  );
+
+  // Library search & sort.
+  String get librarySearchHint => _pick('دوّر في رفّك…', 'Search your shelf…');
+  String get sortLibrary => _pick('ترتيب', 'Sort');
+  String get sortRecent => _pick('الأحدث فتحًا', 'Recently opened');
+  String get sortTitle => _pick('العنوان أ–ي', 'Title A–Z');
+  String get sortRating => _pick('تقييمي', 'My rating');
+  String get sortProgress => _pick('تقدم القراءة', 'Reading progress');
+  String get librarySearchEmpty => _pick(
+    'مفيش كتاب على رفّك بيطابق بحثك.',
+    'No book on your shelf matches your search.',
+  );
+
+  // Settings: about / privacy / support / reset.
+  String get aboutRaff => _pick('عن رفّ', 'About Raff');
+  String versionLabel(String version) =>
+      _pick('الإصدار $version', 'Version $version');
+  String get privacyTitle => _pick('الخصوصية', 'Privacy');
+  String get privacyBody => _pick(
+    'رفّك وملاحظاتك وتقدمك محفوظة على جهازك بس، ومفيش حساب ولا تسجيل دخول. الكتب وبياناتها من Google Books API وبتحتاج نت. متابعة الأعطال والتحديثات عن بُعد بتشتغل بس لو المطوّر فعّلها بمفاتيحه.',
+    'Your shelf, notes and progress stay on your device only — no account, no sign-in. Books and their data come from the Google Books API and need internet. Crash reporting and remote updates run only if the developer enabled them with his keys.',
+  );
+  String get supportTitle => _pick('الدعم', 'Support');
+  String get supportBody => _pick(
+    'لقيت مشكلة أو عندك اقتراح؟ افتح بلاغ على GitHub وهنشوفه.',
+    'Found a problem or have a suggestion? Open an issue on GitHub.',
+  );
+  String get resetData => _pick('مسح كل بياناتي', 'Erase all my data');
+  String get resetDataConfirmTitle => _pick('متأكد؟', 'Are you sure?');
+  String get resetDataConfirmBody => _pick(
+    'هيتمسح رفّك ورفوفك وملاحظاتك وتقدمك وهدفك من الجهاز نهائيًا. اعمل نسخة احتياطية الأول لو عايز ترجعهم.',
+    'Your shelf, shelves, notes, progress and goal will be permanently erased from this device. Export a backup first if you want them back.',
+  );
+  String get dataErased => _pick('بياناتك اتمسحت ✅', 'Your data was erased ✅');
+  String reminderContinueBody(String title) =>
+      _pick('كمّل «$title» النهاردة 📚', 'Continue "$title" today 📚');
+  String get readerBookmarks => _pick('علاماتي', 'My bookmarks');
+  String get addBookmark => _pick('علّم الصفحة دي', 'Bookmark this page');
+  String bookmarkPage(int page) => _pick('صفحة $page', 'Page $page');
+  String get noBookmarks => _pick(
+    'لسه مفيش علامات. علّم صفحة عشان ترجعلها بسرعة.',
+    'No bookmarks yet. Mark a page to jump back to it.',
+  );
+  String sessionMinutes(int minutes) =>
+      _pick('جلسة القراءة: $minutes دقيقة', 'Reading session: $minutes min');
+
   // Remote Config gates (maintenance / force update).
   String get maintenanceTitle =>
       _pick('الرفّ بيترتّب دلوقتي', 'The shelf is being tidied up');

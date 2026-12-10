@@ -5,6 +5,7 @@ import 'package:raff/features/Home/presentation/view_model/similar_books_cubit/s
 import 'package:raff/features/Home/presentation/views/book_details_view.dart';
 import 'package:raff/features/Home/presentation/views/home_view.dart';
 import 'package:raff/features/Discovery/presentation/views/author_books_view.dart';
+import 'package:raff/features/Onboarding/presentation/views/onboarding_view.dart';
 import 'package:raff/features/Reader/presentation/views/reader_view.dart';
 import 'package:raff/features/Search/presentation/views/search_view.dart';
 import 'package:raff/features/Settings/presentation/views/settings_view.dart';
@@ -19,10 +20,15 @@ abstract class AppRouter {
   static const settingsView = '/settingsView';
   static const readerView = '/readerView';
   static const authorBooksView = '/authorBooksView';
+  static const onboardingView = '/onboardingView';
 
   static final router = GoRouter(
     routes: <RouteBase>[
       GoRoute(path: '/', builder: (context, state) => const SplashView()),
+      GoRoute(
+        path: onboardingView,
+        builder: (context, state) => const OnboardingView(),
+      ),
       GoRoute(path: homeView, builder: (context, state) => const HomeView()),
       GoRoute(
         path: bookDetailsView,

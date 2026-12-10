@@ -4,6 +4,8 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   firebase_core
+  cloud_firestore
+  firebase_auth
   firebase_remote_config
   sentry_flutter
   url_launcher_windows

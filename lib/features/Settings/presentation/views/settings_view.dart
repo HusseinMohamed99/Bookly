@@ -14,6 +14,7 @@ import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/custom_snack_bar.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_cubit.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_state.dart';
+import 'package:raff/features/Sync/presentation/views/widgets/account_sync_section.dart';
 
 /// Settings: appearance, reader font, results language, daily reminder,
 /// cache. Every control writes through [SettingsCubit] immediately.
@@ -177,6 +178,8 @@ class SettingsView extends StatelessWidget {
                   icon: const Icon(Icons.language_rounded),
                   label: Text(strings.languageToggleLabel),
                 ),
+                const SizedBox(height: 32),
+                const AccountSyncSection(),
                 const SizedBox(height: 32),
                 _SectionTitle(strings.aboutRaff),
                 const SizedBox(height: 8),

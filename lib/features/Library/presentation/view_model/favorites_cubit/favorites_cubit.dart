@@ -126,7 +126,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       await remove(id);
     } else {
       await _saveBooks(<FavoriteBook>[
-        FavoriteBook.fromBook(book),
+        FavoriteBook.fromBook(book).copyWith(updatedAt: DateTime.now()),
         ...state.books,
       ]);
     }
@@ -225,6 +225,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     final shelf = CustomShelf(
       id: 'shelf_${DateTime.now().microsecondsSinceEpoch}',
       name: trimmed,
+      updatedAt: DateTime.now(),
     );
     await _saveShelves(<CustomShelf>[...state.shelves, shelf]);
   }
@@ -237,7 +238,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     await _saveShelves(
       state.shelves
           .map(
-            (shelf) => shelf.id == id ? shelf.copyWith(name: trimmed) : shelf,
+            (shelf) => shelf.id == id
+                ? shelf.copyWith(name: trimmed, updatedAt: DateTime.now())
+                : shelf,
           )
           .toList(),
     );
@@ -373,8 +376,26 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     String id,
     FavoriteBook Function(FavoriteBook book) update,
   ) => _saveBooks(
-    state.books.map((book) => book.id == id ? update(book) : book).toList(),
+    state.books
+        .map(
+          (book) => book.id == id
+              ? update(book).copyWith(updatedAt: DateTime.now())
+              : book,
+        )
+        .toList(),
   );
+
+  /// Applies a merged cloud-sync result (books, shelves, goal) locally.
+  /// Records keep their own updatedAt so the next merge stays correct.
+  Future<void> applySynced({
+    required List<FavoriteBook> books,
+    required List<CustomShelf> shelves,
+    required int yearlyGoal,
+  }) async {
+    await _saveShelves(shelves);
+    await _saveBooks(books);
+    await setYearlyGoal(yearlyGoal);
+  }
 
   Future<void> _saveBooks(List<FavoriteBook> books) async {
     if (!isClosed) {

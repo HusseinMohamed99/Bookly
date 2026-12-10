@@ -305,6 +305,7 @@ class SettingsView extends StatelessWidget {
     final strings = context.strings;
     final cubit = context.read<SettingsCubit>();
     final service = getIt.get<ReminderService>();
+    final reminderBody = _reminderBody(context);
     if (!enabled) {
       await service.cancel();
       await cubit.setReminder(enabled: false);
@@ -321,7 +322,7 @@ class SettingsView extends StatelessWidget {
       hour: state.reminderHour,
       minute: state.reminderMinute,
       title: strings.appTitle,
-      body: _reminderBody(context),
+      body: reminderBody,
     );
     await cubit.setReminder(enabled: true);
   }
@@ -331,6 +332,7 @@ class SettingsView extends StatelessWidget {
     SettingsState state,
   ) async {
     final strings = context.strings;
+    final reminderBody = _reminderBody(context);
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(
@@ -345,7 +347,7 @@ class SettingsView extends StatelessWidget {
       hour: picked.hour,
       minute: picked.minute,
       title: strings.appTitle,
-      body: _reminderBody(context),
+      body: reminderBody,
     );
     if (context.mounted) {
       await context.read<SettingsCubit>().setReminder(

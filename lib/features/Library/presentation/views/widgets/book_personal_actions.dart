@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:raff/core/localization/app_strings.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/features/Library/data/models/favorite_book.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_state.dart';
@@ -206,26 +207,18 @@ class _PersonalActionsSheet extends StatelessWidget {
                     style: AppTextStyles.textStyle14(color: AppColors.muted),
                   ),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: <Widget>[
+                  RaffChipRail<String>(
+                    selected: null,
+                    selectedValues: book.shelfIds.toSet(),
+                    onSelected: (id) {
+                      if (id != null) cubit.toggleBookShelf(book.id, id);
+                    },
+                    options: <RaffChipOption<String>>[
                       for (final shelf in state.shelves)
-                        FilterChip(
-                          label: Text(shelf.name),
-                          selected: book.shelfIds.contains(shelf.id),
-                          onSelected: (_) =>
-                              cubit.toggleBookShelf(book.id, shelf.id),
-                          selectedColor: AppColors.amber,
-                          backgroundColor: AppColors.navyLight,
-                          labelStyle: TextStyle(
-                            color: book.shelfIds.contains(shelf.id)
-                                ? AppColors.navy
-                                : AppColors.cream,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          side: const BorderSide(color: AppColors.wood),
-                          showCheckmark: false,
+                        RaffChipOption<String>(
+                          value: shelf.id,
+                          label: shelf.name,
+                          icon: Icons.shelves,
                         ),
                     ],
                   ),

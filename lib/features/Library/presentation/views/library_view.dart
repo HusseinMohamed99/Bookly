@@ -6,6 +6,7 @@ import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:raff/core/widgets/custom_snack_bar.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/features/Home/presentation/views/widgets/custom_app_bar.dart';
 import 'package:raff/features/Library/data/models/custom_shelf.dart';
 import 'package:raff/features/Library/presentation/views/widgets/book_personal_actions.dart';
@@ -108,7 +109,11 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              icon: const Icon(Icons.download_rounded),
+              icon: const RaffIconBadge(
+                icon: Icons.cloud_download_rounded,
+                size: 34,
+                iconSize: 19,
+              ),
               label: Text(strings.downloadsTitle),
             ),
             const SizedBox(height: 20),
@@ -117,16 +122,22 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
                 _CounterCard(
                   count: state.shelfCount,
                   label: strings.statusShelf,
+                  icon: Icons.shelves,
+                  color: AppColors.coral,
                 ),
                 const SizedBox(width: 12),
                 _CounterCard(
                   count: state.readingCount,
                   label: strings.statusReading,
+                  icon: Icons.auto_stories_rounded,
+                  color: AppColors.amber,
                 ),
                 const SizedBox(width: 12),
                 _CounterCard(
                   count: state.finishedCount,
                   label: strings.statusFinished,
+                  icon: Icons.emoji_events_rounded,
+                  color: AppColors.cream,
                 ),
               ],
             ),
@@ -157,31 +168,18 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
               ],
             ),
             if (state.shelves.isNotEmpty)
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: <Widget>[
+              RaffChipRail<String>(
+                allowDeselect: true,
+                selected: _shelfFilter,
+                onSelected: (id) => setState(() => _shelfFilter = id),
+                options: <RaffChipOption<String>>[
                   for (final shelf in state.shelves)
-                    InputChip(
-                      label: Text(
-                        '${shelf.name} (${state.booksOnShelf(shelf.id).length})',
-                      ),
-                      selected: _shelfFilter == shelf.id,
-                      onSelected: (selected) => setState(
-                        () => _shelfFilter = selected ? shelf.id : null,
-                      ),
-                      onDeleted: () => _shelfMenu(context, shelf),
-                      deleteIcon: const Icon(Icons.more_vert_rounded, size: 18),
-                      selectedColor: AppColors.amber,
-                      backgroundColor: AppColors.navyCard,
-                      labelStyle: TextStyle(
-                        color: _shelfFilter == shelf.id
-                            ? AppColors.navy
-                            : AppColors.cream,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      side: const BorderSide(color: AppColors.wood),
-                      showCheckmark: false,
+                    RaffChipOption<String>(
+                      value: shelf.id,
+                      label:
+                          '${shelf.name} (${state.booksOnShelf(shelf.id).length})',
+                      icon: Icons.shelves,
+                      onLongPress: () => _shelfMenu(context, shelf),
                     ),
                 ],
               ),
@@ -192,7 +190,11 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
                   child: OutlinedButton.icon(
                     onPressed: () => _exportBackup(context),
                     style: _backupStyle(),
-                    icon: const Icon(Icons.upload_rounded),
+                    icon: const RaffIconBadge(
+                      icon: Icons.outbox_rounded,
+                      size: 34,
+                      iconSize: 19,
+                    ),
                     label: Text(strings.exportBackup),
                   ),
                 ),
@@ -201,7 +203,11 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
                   child: OutlinedButton.icon(
                     onPressed: () => _importBackup(context),
                     style: _backupStyle(),
-                    icon: const Icon(Icons.download_rounded),
+                    icon: const RaffIconBadge(
+                      icon: Icons.move_to_inbox_rounded,
+                      size: 34,
+                      iconSize: 19,
+                    ),
                     label: Text(strings.importBackup),
                   ),
                 ),
@@ -213,9 +219,13 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: strings.librarySearchHint,
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: AppColors.coral,
+                prefixIcon: const Padding(
+                  padding: EdgeInsets.all(7),
+                  child: RaffIconBadge(
+                    icon: Icons.manage_search_rounded,
+                    size: 34,
+                    iconSize: 19,
+                  ),
                 ),
                 filled: true,
                 fillColor: AppColors.navyCard,
@@ -234,54 +244,64 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Text(
-                  strings.sortLibrary,
-                  style: AppTextStyles.textStyle14(
-                    color: AppColors.muted,
-                    fontWeight: FontWeight.w700,
-                  ),
+            RaffChipRail<_LibrarySort>(
+              caption: strings.sortLibrary,
+              captionIcon: Icons.swap_vert_rounded,
+              selected: _sort,
+              onSelected: (sort) =>
+                  setState(() => _sort = sort ?? _LibrarySort.recent),
+              options: <RaffChipOption<_LibrarySort>>[
+                RaffChipOption<_LibrarySort>(
+                  value: _LibrarySort.recent,
+                  label: strings.sortRecent,
+                  icon: Icons.schedule_rounded,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: <Widget>[
-                      for (final (sort, label) in <(_LibrarySort, String)>[
-                        (_LibrarySort.recent, strings.sortRecent),
-                        (_LibrarySort.title, strings.sortTitle),
-                        (_LibrarySort.rating, strings.sortRating),
-                        (_LibrarySort.progress, strings.sortProgress),
-                      ])
-                        ChoiceChip(
-                          label: Text(label),
-                          selected: _sort == sort,
-                          onSelected: (_) => setState(() => _sort = sort),
-                          selectedColor: AppColors.coral,
-                          backgroundColor: AppColors.navyCard,
-                          labelStyle: TextStyle(
-                            color: _sort == sort
-                                ? AppColors.navy
-                                : AppColors.cream,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          side: const BorderSide(color: AppColors.wood),
-                          showCheckmark: false,
-                        ),
-                    ],
-                  ),
+                RaffChipOption<_LibrarySort>(
+                  value: _LibrarySort.title,
+                  label: strings.sortTitle,
+                  icon: Icons.sort_by_alpha_rounded,
+                ),
+                RaffChipOption<_LibrarySort>(
+                  value: _LibrarySort.rating,
+                  label: strings.sortRating,
+                  icon: Icons.star_rounded,
+                ),
+                RaffChipOption<_LibrarySort>(
+                  value: _LibrarySort.progress,
+                  label: strings.sortProgress,
+                  icon: Icons.trending_up_rounded,
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 10,
-              children: <Widget>[
-                _filterChip(strings, strings.filterAll, null),
-                for (final status in BookStatus.values)
-                  _filterChip(strings, _statusLabel(strings, status), status),
+            const SizedBox(height: 14),
+            RaffChipRail<String>(
+              selected: _filter?.name ?? 'all',
+              onSelected: (name) => setState(
+                () => _filter = name == null || name == 'all'
+                    ? null
+                    : BookStatus.values.byName(name),
+              ),
+              options: <RaffChipOption<String>>[
+                RaffChipOption<String>(
+                  value: 'all',
+                  label: strings.filterAll,
+                  icon: Icons.grid_view_rounded,
+                ),
+                RaffChipOption<String>(
+                  value: BookStatus.shelf.name,
+                  label: strings.statusShelf,
+                  icon: Icons.shelves,
+                ),
+                RaffChipOption<String>(
+                  value: BookStatus.reading.name,
+                  label: strings.statusReading,
+                  icon: Icons.auto_stories_rounded,
+                ),
+                RaffChipOption<String>(
+                  value: BookStatus.finished.name,
+                  label: strings.statusFinished,
+                  icon: Icons.emoji_events_rounded,
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -409,30 +429,20 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
       customSnackBar(context, ok ? strings.importDone : strings.importFailed);
     }
   }
-
-  Widget _filterChip(AppStrings strings, String label, BookStatus? status) {
-    final selected = _filter == status;
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => setState(() => _filter = status),
-      selectedColor: AppColors.coral,
-      backgroundColor: AppColors.navyCard,
-      labelStyle: TextStyle(
-        color: selected ? AppColors.navy : AppColors.cream,
-        fontWeight: FontWeight.w700,
-      ),
-      side: BorderSide(color: selected ? AppColors.coral : AppColors.wood),
-      showCheckmark: false,
-    );
-  }
 }
 
 class _CounterCard extends StatelessWidget {
-  const _CounterCard({required this.count, required this.label});
+  const _CounterCard({
+    required this.count,
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
 
   final int count;
   final String label;
+  final IconData icon;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -446,6 +456,8 @@ class _CounterCard extends StatelessWidget {
         ),
         child: Column(
           children: <Widget>[
+            RaffIconBadge(icon: icon, color: color, size: 38, iconSize: 20),
+            const SizedBox(height: 8),
             Text(
               '$count',
               style: AppTextStyles.textStyle30(
@@ -584,36 +596,45 @@ class _FavoriteRow extends StatelessWidget {
                 ],
               ),
             ),
-            PopupMenuButton<BookStatus>(
-              tooltip: strings.changeStatus,
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.muted),
-              color: AppColors.navyCard,
-              onSelected: (status) =>
-                  context.read<FavoritesCubit>().setStatus(book.id, status),
-              itemBuilder: (context) => BookStatus.values
-                  .map(
-                    (status) => PopupMenuItem<BookStatus>(
-                      value: status,
-                      child: Text(
-                        statusLabels[status] ?? status.name,
-                        style: AppTextStyles.textStyle14(),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            IconButton(
-              tooltip: strings.myNote,
-              onPressed: () => showBookPersonalActions(context, book),
-              icon: const Icon(Icons.tune_rounded, color: AppColors.amber),
-            ),
-            IconButton(
-              tooltip: strings.removeFromShelf,
-              onPressed: () => context.read<FavoritesCubit>().remove(book.id),
-              icon: const Icon(
-                Icons.delete_outline_rounded,
-                color: AppColors.coral,
-              ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                PopupMenuButton<BookStatus>(
+                  tooltip: strings.changeStatus,
+                  icon: const RaffIconBadge(
+                    icon: Icons.swap_horiz_rounded,
+                    color: AppColors.muted,
+                    size: 38,
+                    iconSize: 20,
+                  ),
+                  color: AppColors.navyCard,
+                  onSelected: (status) =>
+                      context.read<FavoritesCubit>().setStatus(book.id, status),
+                  itemBuilder: (context) => BookStatus.values
+                      .map(
+                        (status) => PopupMenuItem<BookStatus>(
+                          value: status,
+                          child: Text(
+                            statusLabels[status] ?? status.name,
+                            style: AppTextStyles.textStyle14(),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+                RaffIconButton(
+                  tooltip: strings.myNote,
+                  icon: Icons.edit_note_rounded,
+                  onPressed: () => showBookPersonalActions(context, book),
+                ),
+                RaffIconButton(
+                  tooltip: strings.removeFromShelf,
+                  icon: Icons.delete_outline_rounded,
+                  color: AppColors.coral,
+                  onPressed: () =>
+                      context.read<FavoritesCubit>().remove(book.id),
+                ),
+              ],
             ),
           ],
         ),
@@ -644,7 +665,11 @@ class _GoalCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(Icons.flag_rounded, color: AppColors.coral),
+              const RaffIconBadge(
+                icon: Icons.flag_rounded,
+                size: 38,
+                iconSize: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -693,10 +718,11 @@ class _GoalCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: <Widget>[
-              const Icon(
-                Icons.local_fire_department_rounded,
-                size: 18,
+              const RaffIconBadge(
+                icon: Icons.local_fire_department_rounded,
                 color: AppColors.amber,
+                size: 32,
+                iconSize: 18,
               ),
               const SizedBox(width: 6),
               Expanded(

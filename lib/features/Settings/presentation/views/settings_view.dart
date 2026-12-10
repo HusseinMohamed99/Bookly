@@ -12,6 +12,7 @@ import 'package:raff/core/services/service_locator.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/custom_snack_bar.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_cubit.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_state.dart';
 import 'package:raff/features/Sync/presentation/views/widgets/account_sync_section.dart';
@@ -49,23 +50,26 @@ class SettingsView extends StatelessWidget {
                 const SizedBox(height: 24),
                 _SectionTitle(strings.themeMode),
                 const SizedBox(height: 10),
-                Wrap(
-                  spacing: 10,
-                  children: <Widget>[
-                    _chip(
-                      strings.themeDark,
-                      state.themeMode == ThemeMode.dark,
-                      () => cubit.setThemeMode(ThemeMode.dark),
+                RaffChipRail<ThemeMode>(
+                  selected: state.themeMode,
+                  onSelected: (mode) {
+                    if (mode != null) cubit.setThemeMode(mode);
+                  },
+                  options: <RaffChipOption<ThemeMode>>[
+                    RaffChipOption<ThemeMode>(
+                      value: ThemeMode.dark,
+                      label: strings.themeDark,
+                      icon: Icons.dark_mode_rounded,
                     ),
-                    _chip(
-                      strings.themeLight,
-                      state.themeMode == ThemeMode.light,
-                      () => cubit.setThemeMode(ThemeMode.light),
+                    RaffChipOption<ThemeMode>(
+                      value: ThemeMode.light,
+                      label: strings.themeLight,
+                      icon: Icons.light_mode_rounded,
                     ),
-                    _chip(
-                      strings.themeSystem,
-                      state.themeMode == ThemeMode.system,
-                      () => cubit.setThemeMode(ThemeMode.system),
+                    RaffChipOption<ThemeMode>(
+                      value: ThemeMode.system,
+                      label: strings.themeSystem,
+                      icon: Icons.brightness_auto_rounded,
                     ),
                   ],
                 ),
@@ -88,23 +92,25 @@ class SettingsView extends StatelessWidget {
                 const SizedBox(height: 28),
                 _SectionTitle(strings.resultsLanguage),
                 const SizedBox(height: 10),
-                Wrap(
-                  spacing: 10,
-                  children: <Widget>[
-                    _chip(
-                      strings.filterLanguageAny,
-                      state.resultsLanguage == null,
-                      () => cubit.setResultsLanguage(null),
+                RaffChipRail<String>(
+                  selected: state.resultsLanguage ?? 'any',
+                  onSelected: (lang) =>
+                      cubit.setResultsLanguage(lang == 'any' ? null : lang),
+                  options: <RaffChipOption<String>>[
+                    RaffChipOption<String>(
+                      value: 'any',
+                      label: strings.filterLanguageAny,
+                      icon: Icons.public_rounded,
                     ),
-                    _chip(
-                      strings.filterLanguageArabic,
-                      state.resultsLanguage == 'ar',
-                      () => cubit.setResultsLanguage('ar'),
+                    RaffChipOption<String>(
+                      value: 'ar',
+                      label: strings.filterLanguageArabic,
+                      icon: Icons.translate_rounded,
                     ),
-                    _chip(
-                      strings.filterLanguageEnglish,
-                      state.resultsLanguage == 'en',
-                      () => cubit.setResultsLanguage('en'),
+                    RaffChipOption<String>(
+                      value: 'en',
+                      label: strings.filterLanguageEnglish,
+                      icon: Icons.language_rounded,
                     ),
                   ],
                 ),
@@ -243,20 +249,6 @@ class SettingsView extends StatelessWidget {
       ),
     );
   }
-
-  Widget _chip(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-    label: Text(label),
-    selected: selected,
-    onSelected: (_) => onTap(),
-    selectedColor: AppColors.coral,
-    backgroundColor: AppColors.navyCard,
-    labelStyle: TextStyle(
-      color: selected ? AppColors.navy : AppColors.cream,
-      fontWeight: FontWeight.w700,
-    ),
-    side: BorderSide(color: selected ? AppColors.coral : AppColors.wood),
-    showCheckmark: false,
-  );
 
   Future<void> _confirmReset(BuildContext context) async {
     final strings = context.strings;

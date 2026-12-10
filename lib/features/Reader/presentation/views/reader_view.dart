@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:raff/core/extensions/context_extensions.dart';
 import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/utils/constants.dart';
 import 'package:raff/core/widgets/book_cover.dart';
@@ -277,26 +278,23 @@ class _ReaderViewState extends State<ReaderView> {
                         ),
                       )
                     else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: <Widget>[
+                      RaffChipRail<int>(
+                        selected: null,
+                        onSelected: (page) {
+                          if (page != null && favorite != null) {
+                            context.read<FavoritesCubit>().setProgress(
+                              favorite.id,
+                              page,
+                            );
+                          }
+                        },
+                        options: <RaffChipOption<int>>[
                           for (final page in _bookmarks)
-                            InputChip(
-                              label: Text(strings.bookmarkPage(page)),
-                              avatar: const Icon(
-                                Icons.bookmark_rounded,
-                                size: 18,
-                                color: AppColors.coral,
-                              ),
-                              onPressed: favorite == null
-                                  ? null
-                                  : () => context
-                                        .read<FavoritesCubit>()
-                                        .setProgress(favorite.id, page),
-                              onDeleted: () => _toggleBookmark(page),
-                              backgroundColor: AppColors.navyCard,
-                              side: const BorderSide(color: AppColors.wood),
+                            RaffChipOption<int>(
+                              value: page,
+                              label: strings.bookmarkPage(page),
+                              icon: Icons.bookmark_rounded,
+                              onLongPress: () => _toggleBookmark(page),
                             ),
                         ],
                       ),

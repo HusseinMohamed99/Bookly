@@ -37,11 +37,16 @@ abstract class AppTheme {
           IconThemeData(color: AppColors.navy),
         ),
       ),
-      chipTheme: const ChipThemeData(
+      chipTheme: ChipThemeData(
         backgroundColor: AppColors.navyCard,
         selectedColor: AppColors.coral,
-        labelStyle: TextStyle(color: AppColors.cream),
-        side: BorderSide(color: AppColors.wood),
+        labelStyle: const TextStyle(
+          color: AppColors.cream,
+          fontWeight: FontWeight.w800,
+        ),
+        side: const BorderSide(color: AppColors.wood),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        showCheckmark: false,
       ),
     );
   }
@@ -80,11 +85,16 @@ abstract class AppTheme {
           IconThemeData(color: AppColors.cream),
         ),
       ),
-      chipTheme: const ChipThemeData(
+      chipTheme: ChipThemeData(
         backgroundColor: AppColors.navyCard,
         selectedColor: AppColors.coral,
-        labelStyle: TextStyle(color: AppColors.cream),
-        side: BorderSide(color: AppColors.wood),
+        labelStyle: const TextStyle(
+          color: AppColors.cream,
+          fontWeight: FontWeight.w800,
+        ),
+        side: const BorderSide(color: AppColors.wood),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        showCheckmark: false,
       ),
     );
   }

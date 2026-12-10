@@ -2,6 +2,7 @@ import 'package:raff/core/extensions/context_extensions.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/utils/book_categories.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_cubit.dart';
 import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_cubit.dart';
@@ -109,32 +110,23 @@ class _HomeViewBodyState extends State<HomeViewBody> {
             ),
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            height: 42,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: bookCategories.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                final category = bookCategories[index];
-                final selected = category.query == _selectedCategory;
-                return ChoiceChip(
-                  label: Text(category.label(strings.isArabic)),
-                  selected: selected,
-                  onSelected: (_) => _selectCategory(category),
-                  selectedColor: AppColors.coral,
-                  backgroundColor: AppColors.navyCard,
-                  labelStyle: TextStyle(
-                    color: selected ? AppColors.navy : AppColors.cream,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  side: BorderSide(
-                    color: selected ? AppColors.coral : AppColors.wood,
-                  ),
-                  showCheckmark: false,
-                );
-              },
-            ),
+          RaffChipRail<String>(
+            selected: _selectedCategory,
+            onSelected: (query) {
+              final category = bookCategories.firstWhere(
+                (c) => c.query == query,
+                orElse: () => bookCategories.first,
+              );
+              _selectCategory(category);
+            },
+            options: <RaffChipOption<String>>[
+              for (final category in bookCategories)
+                RaffChipOption<String>(
+                  value: category.query,
+                  label: category.label(strings.isArabic),
+                  icon: category.icon,
+                ),
+            ],
           ),
           BlocBuilder<FavoritesCubit, FavoritesState>(
             builder: (context, state) {

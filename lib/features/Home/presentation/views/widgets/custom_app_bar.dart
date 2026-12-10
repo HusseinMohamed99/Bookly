@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:raff/core/localization/locale_cubit.dart';
 import 'package:raff/core/routing/app_router.dart';
 import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/utils/image_assets.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,11 @@ class CustomAppBar extends StatelessWidget {
         IconButton(
           tooltip: strings.settings,
           onPressed: () => GoRouter.of(context).push(AppRouter.settingsView),
-          icon: const Icon(Icons.settings_rounded, color: AppColors.amber),
+          icon: const RaffIconBadge(
+            icon: Icons.tune_rounded,
+            size: 38,
+            iconSize: 20,
+          ),
         ),
         OutlinedButton(
           onPressed: () => context.read<LocaleCubit>().toggle(),

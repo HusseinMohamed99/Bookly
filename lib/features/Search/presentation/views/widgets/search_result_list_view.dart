@@ -1,6 +1,7 @@
 import 'package:raff/core/localization/app_strings.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/presentation/views/widgets/books_list_view_item.dart';
 import 'package:raff/features/Search/presentation/view_model/search_cubit/search_cubit.dart';
@@ -75,25 +76,19 @@ class SearchResultListView extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: recent
-                  .map(
-                    (query) => ActionChip(
-                      avatar: const Icon(
-                        Icons.history_rounded,
-                        size: 18,
-                        color: AppColors.amber,
-                      ),
-                      label: Text(query),
-                      backgroundColor: AppColors.navyCard,
-                      labelStyle: AppTextStyles.textStyle14(),
-                      side: const BorderSide(color: AppColors.wood),
-                      onPressed: () => onRecentTap(query),
-                    ),
-                  )
-                  .toList(),
+            RaffChipRail<String>(
+              selected: null,
+              onSelected: (query) {
+                if (query != null) onRecentTap(query);
+              },
+              options: <RaffChipOption<String>>[
+                for (final query in recent)
+                  RaffChipOption<String>(
+                    value: query,
+                    label: query,
+                    icon: Icons.history_rounded,
+                  ),
+              ],
             ),
           ],
         );

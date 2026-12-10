@@ -8,6 +8,8 @@
 <style>body{font-family:system-ui,sans-serif;background:#100B20;color:#F3E5D0;margin:0;padding:32px 20px;line-height:1.9}main{max-width:760px;margin:auto}h1{color:#EF8262}a{color:#E8A33D}</style>
 </head>
 <body><main>
+<p style="text-align:end"><button id="langBtn" type="button" style="background:#1B1533;color:#F4C95D;border:1px solid #322A55;border-radius:999px;padding:8px 20px;font:inherit;font-weight:700;cursor:pointer;min-height:44px">English</button></p>
+<div id="content-ar">
 <h1>سياسة الخصوصية — Raff رفّ</h1>
 <p>آخر تحديث: 10 ديسمبر 2026</p>
 <h2>بياناتك على جهازك</h2>
@@ -21,4 +23,27 @@
 <h2>الدعم</h2>
 <p>لأي سؤال عن الخصوصية افتح بلاغ على <a href="https://github.com/HusseinMohamed99/Raff/issues">GitHub</a>.</p>
 <p><a href="index.html">رجوع لصفحة رفّ</a></p>
+</div>
+<div id="content-en" lang="en" dir="ltr" hidden>
+<h1>Privacy Policy — Raff رفّ</h1>
+<p>Last updated: 10 December 2026</p>
+<h2>Your data stays on your device</h2>
+<p>Your shelf, shelves, notes, personal ratings, reading progress, goal and bookmarks are stored on your device only. There is no account or sign-in, and no personal data is sent to the developer. You can erase all your data from settings at any time.</p>
+<h2>Books and search</h2>
+<p>Books, their data and previews come from the Google Books API, and search requests go to Google to fetch results. Your use of that service is subject to Google's privacy policy.</p>
+<h2>Monitoring and updates</h2>
+<p>Crash monitoring (Sentry) and remote updates (Firebase Remote Config) only run if the developer enables them with his keys in a release build; without that, the app works without them.</p>
+<h2>Notifications</h2>
+<p>The daily reading reminder is a local notification from your device at a time you choose; there are no marketing notifications.</p>
+<h2>Support</h2>
+<p>For any privacy question, open an issue on <a href="https://github.com/HusseinMohamed99/Raff/issues">GitHub</a>.</p>
+<p><a href="index.html">Back to the Raff page</a></p>
+</div>
+<script>
+(function(){var btn=document.getElementById('langBtn'),ar=document.getElementById('content-ar'),en=document.getElementById('content-en');
+function set(lang){var isEn=lang==='en';ar.hidden=isEn;en.hidden=!isEn;document.documentElement.lang=isEn?'en':'ar';document.documentElement.dir=isEn?'ltr':'rtl';document.title=isEn?'Privacy Policy — Raff':'سياسة الخصوصية — Raff رفّ';btn.textContent=isEn?'العربية':'English';try{localStorage.setItem('raff-lang',lang)}catch(e){}}
+var saved=null;try{saved=localStorage.getItem('raff-lang')}catch(e){}
+set(saved==='en'?'en':'ar');
+btn.addEventListener('click',function(){set(en.hidden?'en':'ar')});})();
+</script>
 </main></body></html>

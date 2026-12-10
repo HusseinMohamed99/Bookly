@@ -4,6 +4,9 @@
     <!-- Daily local reading reminder (owner-enabled in Settings). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- ISBN barcode scan (owner-initiated from Search). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Provide required visibility configuration for API level 30 and above -->
     <queries>

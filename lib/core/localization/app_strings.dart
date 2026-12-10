@@ -414,4 +414,50 @@ class AppStrings {
         );
     }
   }
+
+  // Offline downloads (legitimately free copies only).
+  String get downloadsTitle => _pick('تنزيلاتي', 'My downloads');
+  String get downloadOffline =>
+      _pick('نزّله للقراءة من غير نت', 'Download for offline reading');
+  String get downloadUnavailable => _pick(
+    'مفيش نسخة مجانية قابلة للتنزيل للكتاب ده من Google Books.',
+    'Google Books offers no free downloadable copy of this book.',
+  );
+  String get downloading => _pick('بننزّل…', 'Downloading…');
+  String get downloadDone => _pick('اتنزّل ✅', 'Downloaded ✅');
+  String get downloadFailed => _pick(
+    'التنزيل ما كملش. اتأكد من النت وحاول تاني.',
+    'Download did not finish. Check your connection and retry.',
+  );
+  String get downloadedBadge => _pick('منزّل على جهازك', 'On your device');
+  String get openDownload => _pick('افتح النسخة', 'Open copy');
+  String get deleteDownload => _pick('احذف النسخة', 'Delete copy');
+  String get downloadsEmpty => _pick(
+    'لسه مفيش تنزيلات. الكتب المجانية المتاحة للتنزيل هتلاقي زرها في صفحة الكتاب.',
+    'No downloads yet. Books with a free downloadable copy show the button on their page.',
+  );
+  String downloadsStorage(String size) =>
+      _pick('المساحة المستخدمة: $size', 'Storage used: $size');
+
+  // ISBN scan / manual entry.
+  String get isbnScanTitle => _pick('امسح الرقم الدولي', 'Scan ISBN');
+  String get isbnScanHint => _pick(
+    'وجّه الكاميرا للباركود اللي على ضهر الكتاب.',
+    'Point the camera at the barcode on the back of the book.',
+  );
+  String get isbnManualLabel =>
+      _pick('أو اكتب الرقم بنفسك', 'Or type the ISBN yourself');
+  String get isbnLookup => _pick('دوّر على الكتاب', 'Find the book');
+  String get isbnInvalid => _pick(
+    'الرقم ده مش رقم دولي صحيح. راجعه وحاول تاني.',
+    'That is not a valid ISBN. Check it and retry.',
+  );
+  String get isbnNotFound => _pick(
+    'ما لقيناش كتاب بالرقم ده في Google Books.',
+    'No book with that ISBN was found on Google Books.',
+  );
+  String get isbnCameraDenied => _pick(
+    'الكاميرا مقفولة. فعّلها من إعدادات الجهاز أو اكتب الرقم بنفسك تحت.',
+    'Camera is off. Enable it in device settings, or type the ISBN below.',
+  );
 }

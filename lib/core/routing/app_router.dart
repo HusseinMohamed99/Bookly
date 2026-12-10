@@ -5,6 +5,8 @@ import 'package:raff/features/Home/presentation/view_model/similar_books_cubit/s
 import 'package:raff/features/Home/presentation/views/book_details_view.dart';
 import 'package:raff/features/Home/presentation/views/home_view.dart';
 import 'package:raff/features/Discovery/presentation/views/author_books_view.dart';
+import 'package:raff/features/Downloads/presentation/views/downloads_view.dart';
+import 'package:raff/features/Isbn/presentation/views/isbn_scan_view.dart';
 import 'package:raff/features/Onboarding/presentation/views/onboarding_view.dart';
 import 'package:raff/features/Reader/presentation/views/reader_view.dart';
 import 'package:raff/features/Search/presentation/views/search_view.dart';
@@ -21,6 +23,8 @@ abstract class AppRouter {
   static const readerView = '/readerView';
   static const authorBooksView = '/authorBooksView';
   static const onboardingView = '/onboardingView';
+  static const downloadsView = '/downloadsView';
+  static const isbnScanView = '/isbnScanView';
 
   static final router = GoRouter(
     routes: <RouteBase>[
@@ -49,6 +53,14 @@ abstract class AppRouter {
         path: readerView,
         builder: (context, state) =>
             ReaderView(bookModel: state.extra as BookModel),
+      ),
+      GoRoute(
+        path: downloadsView,
+        builder: (context, state) => const DownloadsView(),
+      ),
+      GoRoute(
+        path: isbnScanView,
+        builder: (context, state) => const IsbnScanView(),
       ),
       GoRoute(
         path: authorBooksView,

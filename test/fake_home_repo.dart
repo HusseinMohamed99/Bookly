@@ -92,4 +92,12 @@ class FakeHomeRepo implements HomeRepo {
     startIndexes.add(startIndex);
     return right(_page(startIndex));
   }
+
+  final List<String> isbnQueries = <String>[];
+
+  @override
+  Future<Either<Failure, BookPage>> getBookByIsbn(String isbn) async {
+    isbnQueries.add(isbn);
+    return right(_page(0, books.take(1).toList()));
+  }
 }

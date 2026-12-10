@@ -96,6 +96,21 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
               strings.shelfSubtitle,
               style: AppTextStyles.textStyle16(color: AppColors.muted),
             ),
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  GoRouter.of(context).push(AppRouter.downloadsView),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.amber,
+                side: const BorderSide(color: AppColors.wood),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: const Icon(Icons.download_rounded),
+              label: Text(strings.downloadsTitle),
+            ),
             const SizedBox(height: 20),
             Row(
               children: <Widget>[

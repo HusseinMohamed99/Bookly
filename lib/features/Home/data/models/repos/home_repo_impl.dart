@@ -113,6 +113,18 @@ class HomeRepoImpl implements HomeRepo {
     );
   }
 
+  @override
+  Future<Either<Failure, BookPage>> getBookByIsbn(String isbn) async {
+    final encoded = Uri.encodeQueryComponent('isbn:${isbn.trim()}');
+    final result = await _fetchBooks(
+      'volumes?q=$encoded&maxResults=1',
+      cacheKey: 'isbn_${isbn.trim()}',
+    );
+    return result.map(
+      (page) => page.copyWith(books: page.books.take(1).toList()),
+    );
+  }
+
   String _subjectEndpoint(
     String? category, {
     required String orderBy,

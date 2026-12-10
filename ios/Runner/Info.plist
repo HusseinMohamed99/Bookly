@@ -24,6 +24,8 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Raff uses the camera only to scan a book's ISBN barcode when you ask it to.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>https</string>

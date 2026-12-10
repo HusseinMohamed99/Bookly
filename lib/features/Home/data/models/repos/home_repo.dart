@@ -43,4 +43,9 @@ abstract class HomeRepo {
     SearchFilters filters = const SearchFilters(),
     int startIndex = 0,
   });
+
+  /// Exact lookup by ISBN (`isbn:` query, no free-ebooks filter so a
+  /// scanned physical book is found even when it has no free copy).
+  /// Returns a page with at most one book.
+  Future<Either<Failure, BookPage>> getBookByIsbn(String isbn);
 }

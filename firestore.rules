@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Raff optional cloud sync: a signed-in user can read/write ONLY their
+// own document (users/{uid}). No public access, no cross-user access.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

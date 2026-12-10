@@ -34,6 +34,7 @@ class FavoriteBook extends Equatable {
     this.shelfIds = const <String>[],
     this.finishedAt,
     this.lastOpenedAt,
+    this.updatedAt,
   });
 
   final String id;
@@ -61,6 +62,9 @@ class FavoriteBook extends Equatable {
 
   final DateTime? finishedAt;
   final DateTime? lastOpenedAt;
+
+  /// Last local change; cloud sync merges last-write-wins on this.
+  final DateTime? updatedAt;
 
   double? get progressFraction {
     final total = pageCount;
@@ -106,6 +110,7 @@ class FavoriteBook extends Equatable {
         .toList(),
     finishedAt: DateTime.tryParse(json['finishedAt'] as String? ?? ''),
     lastOpenedAt: DateTime.tryParse(json['lastOpenedAt'] as String? ?? ''),
+    updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? ''),
   );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -123,6 +128,7 @@ class FavoriteBook extends Equatable {
     'shelfIds': shelfIds,
     'finishedAt': finishedAt?.toIso8601String(),
     'lastOpenedAt': lastOpenedAt?.toIso8601String(),
+    'updatedAt': updatedAt?.toIso8601String(),
   };
 
   FavoriteBook copyWith({
@@ -136,6 +142,7 @@ class FavoriteBook extends Equatable {
     DateTime? finishedAt,
     bool clearFinishedAt = false,
     DateTime? lastOpenedAt,
+    DateTime? updatedAt,
   }) => FavoriteBook(
     id: id,
     title: title,
@@ -151,6 +158,7 @@ class FavoriteBook extends Equatable {
     shelfIds: shelfIds ?? this.shelfIds,
     finishedAt: clearFinishedAt ? null : (finishedAt ?? this.finishedAt),
     lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
 
   /// Rebuilds a [BookModel] so the details screen can open from رفّي.
@@ -185,5 +193,6 @@ class FavoriteBook extends Equatable {
     shelfIds,
     finishedAt,
     lastOpenedAt,
+    updatedAt,
   ];
 }

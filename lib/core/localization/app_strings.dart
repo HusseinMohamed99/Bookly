@@ -301,8 +301,8 @@ class AppStrings {
       _pick('الإصدار $version', 'Version $version');
   String get privacyTitle => _pick('الخصوصية', 'Privacy');
   String get privacyBody => _pick(
-    'رفّك وملاحظاتك وتقدمك محفوظة على جهازك بس، ومفيش حساب ولا تسجيل دخول. الكتب وبياناتها من Google Books API وبتحتاج نت. متابعة الأعطال والتحديثات عن بُعد بتشتغل بس لو المطوّر فعّلها بمفاتيحه.',
-    'Your shelf, notes and progress stay on your device only — no account, no sign-in. Books and their data come from the Google Books API and need internet. Crash reporting and remote updates run only if the developer enabled them with his keys.',
+    'رفّك وملاحظاتك وتقدمك محفوظة على جهازك، والحساب اختياري: لو سجّلت دخول بتتزامن نسخة من رفّك لحسابك بس عشان توصله من أجهزتك، وتقدر تحذف الحساب والنسخة دي في أي وقت. الكتب وبياناتها من Google Books API وبتحتاج نت. متابعة الأعطال والتحديثات عن بُعد بتشتغل بس لو المطوّر فعّلها بمفاتيحه.',
+    'Your shelf, notes and progress live on your device, and an account is optional: if you sign in, a copy of your shelf syncs to your account only so your devices can reach it, and you can delete the account and that copy anytime. Books and their data come from the Google Books API and need internet. Crash reporting and remote updates run only if the developer enabled them with his keys.',
   );
   String get supportTitle => _pick('الدعم', 'Support');
   String get supportBody => _pick(
@@ -343,4 +343,75 @@ class AppStrings {
     'This version is no longer supported. '
         'Please update the app to keep reading.',
   );
+
+  // Optional account + cloud sync (guest-first).
+  String get accountTitle => _pick('حسابك والمزامنة', 'Your account & sync');
+  String get accountGuestBody => _pick(
+    'رفّ شغال بالكامل من غير حساب. لو عملت حساب، رفّك ورفوفك وملاحظاتك وتقدمك هيتزامنوا على أجهزتك.',
+    'Raff works fully without an account. With one, your shelf, shelves, notes and progress sync across your devices.',
+  );
+  String get accountUnavailable => _pick(
+    'المزامنة لسه مش مفعّلة في النسخة دي. رفّك محفوظ على جهازك وشغال عادي.',
+    'Sync is not enabled in this build yet. Your shelf stays on your device and works as usual.',
+  );
+  String get emailLabel => _pick('البريد الإلكتروني', 'Email');
+  String get passwordLabel => _pick('كلمة السر', 'Password');
+  String get signIn => _pick('تسجيل الدخول', 'Sign in');
+  String get signUp => _pick('إنشاء حساب', 'Create account');
+  String get signOut => _pick('تسجيل الخروج', 'Sign out');
+  String get syncNow => _pick('زامن دلوقتي', 'Sync now');
+  String get syncDone => _pick('اتزامن ✅', 'Synced ✅');
+  String get syncFailed => _pick(
+    'المزامنة ما كملتش. اتأكد من النت وحاول تاني، رفّك على جهازك زي ما هو.',
+    'Sync did not finish. Check your connection and retry — your on-device shelf is unchanged.',
+  );
+  String signedInAs(String email) =>
+      _pick('مسجّل دخول بـ $email', 'Signed in as $email');
+  String get deleteAccount => _pick('حذف الحساب', 'Delete account');
+  String get deleteAccountBody => _pick(
+    'هيتمسح حسابك ونسخة رفّك المتزامنة نهائيًا. اللي على جهازك هيفضل زي ما هو.',
+    'Your account and synced shelf copy will be permanently deleted. What is on this device stays.',
+  );
+  String get accountDeleted => _pick('الحساب اتمسح ✅', 'Account deleted ✅');
+  String authError(String key) {
+    switch (key) {
+      case 'invalid-email':
+        return _pick(
+          'البريد الإلكتروني مش مظبوط.',
+          'That email looks invalid.',
+        );
+      case 'weak-password':
+        return _pick(
+          'كلمة السر ضعيفة، خليها ٦ حروف أو أكتر.',
+          'Password is too weak — use at least 6 characters.',
+        );
+      case 'email-in-use':
+        return _pick(
+          'البريد ده له حساب أصلًا، سجّل دخول.',
+          'That email already has an account — sign in instead.',
+        );
+      case 'wrong-credentials':
+        return _pick(
+          'البريد أو كلمة السر مش مظبوطين.',
+          'Email or password is incorrect.',
+        );
+      case 'network':
+        return _pick(
+          'مفيش اتصال. اتأكد من النت وحاول تاني.',
+          'No connection. Check the internet and retry.',
+        );
+      case 'requires-recent-login':
+        return _pick(
+          'سجّل خروج ودخول تاني الأول، وبعدين احذف الحساب.',
+          'Sign out and back in first, then delete the account.',
+        );
+      case 'unavailable':
+        return accountUnavailable;
+      default:
+        return _pick(
+          'حصلت مشكلة، حاول تاني.',
+          'Something went wrong — please retry.',
+        );
+    }
+  }
 }

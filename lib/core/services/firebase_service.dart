@@ -8,12 +8,13 @@ import 'package:raff/core/services/remote_config_snapshot.dart';
 
 /// Guarded Firebase + Remote Config initialization.
 ///
-/// Offline-first contract: if the Firebase `--dart-define`s are absent, or
-/// initialization/fetching fails for any reason (offline, bad config,
-/// timeout), the app keeps running on [RemoteConfigSnapshot.defaults] and
-/// nothing here throws. Configuration comes only from [AppConfig]
-/// (dart-defines) — no `google-services.json` / `GoogleService-Info.plist`
-/// is committed.
+/// Offline-first contract: initialization/fetching failing for any reason
+/// (offline, bad config, timeout) keeps the app running on
+/// [RemoteConfigSnapshot.defaults] and nothing here throws. Android uses
+/// the committed `google-services.json` (native config, via the
+/// google-services Gradle plugin); explicit `--dart-define` options from
+/// [AppConfig] take precedence when supplied (e.g. iOS, which has no
+/// committed plist yet).
 class FirebaseService {
   FirebaseService({bool? configuredOverride})
     : _isConfigured = configuredOverride ?? AppConfig.isFirebaseConfigured;
@@ -36,27 +37,25 @@ class FirebaseService {
 
   /// Returns true only when Firebase was configured and initialized.
   Future<bool> init() async {
-    if (!_isConfigured) {
-      if (kDebugMode) {
-        debugPrint(
-          'FirebaseService: FIREBASE_* dart-defines absent; '
-          'running without Firebase/Remote Config.',
-        );
-      }
-      return false;
-    }
     try {
-      await Firebase.initializeApp(
-        options: FirebaseOptions(
-          apiKey: AppConfig.firebaseApiKey.trim(),
-          appId: AppConfig.firebaseAppId.trim(),
-          messagingSenderId: AppConfig.firebaseMessagingSenderId.trim(),
-          projectId: AppConfig.firebaseProjectId.trim(),
-          storageBucket: AppConfig.firebaseStorageBucket.trim().isEmpty
-              ? null
-              : AppConfig.firebaseStorageBucket.trim(),
-        ),
-      );
+      if (_isConfigured) {
+        await Firebase.initializeApp(
+          options: FirebaseOptions(
+            apiKey: AppConfig.firebaseApiKey.trim(),
+            appId: AppConfig.firebaseAppId.trim(),
+            messagingSenderId: AppConfig.firebaseMessagingSenderId.trim(),
+            projectId: AppConfig.firebaseProjectId.trim(),
+            storageBucket: AppConfig.firebaseStorageBucket.trim().isEmpty
+                ? null
+                : AppConfig.firebaseStorageBucket.trim(),
+          ),
+        );
+      } else {
+        // Native config (Android google-services.json). Throws when no
+        // native config exists (e.g. iOS without plist) — caught below,
+        // app continues without Firebase.
+        await Firebase.initializeApp();
+      }
 
       final remoteConfig = FirebaseRemoteConfig.instance;
       await remoteConfig.setConfigSettings(

@@ -103,6 +103,19 @@ class AppStrings {
   String get yearFrom2020 => _pick('2020 فأحدث', '2020 or newer');
   String get yearFrom2010 => _pick('2010–2019', '2010–2019');
   String get yearBefore2010 => _pick('قبل 2010', 'Before 2010');
+  String get filtersTitle => _pick('الفلاتر', 'Filters');
+  String get filterFieldCaption => _pick('ابحث في', 'Search in');
+  String get filterLanguageCaption => _pick('اللغة', 'Language');
+  String get filterSortCaption => _pick('الترتيب', 'Sort by');
+  String get filterYearCaption => _pick('سنة النشر', 'Publication year');
+  String get applyFilters => _pick('طبّق الفلاتر', 'Apply filters');
+  String get resetFilters => _pick('صفّر الكل', 'Reset all');
+  String get clearFilter => _pick('شيل الفلتر', 'Clear filter');
+  String get noActiveFilters =>
+      _pick('من غير فلاتر — كل الكتب', 'No filters — all books');
+  String get close => _pick('اقفل', 'Close');
+  String currentResults(int count) =>
+      _pick('النتائج الحالية: $count', 'Current results: $count');
 
   // Details.
   String get readPreview => _pick('اقرأ المعاينة', 'Read preview');

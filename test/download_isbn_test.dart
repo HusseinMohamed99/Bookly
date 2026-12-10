@@ -82,7 +82,7 @@ void main() {
       );
     });
 
-    test('non-https or unavailable or missing access info rejected', () {
+    test('http non-Google or unavailable or missing access rejected', () {
       expect(
         DownloadEligibility.offerFor(
           book(
@@ -90,7 +90,7 @@ void main() {
               publicDomain: true,
               pdf: Pdf(
                 isAvailable: true,
-                downloadLink: 'http://books.google.example/x.pdf',
+                downloadLink: 'http://evil.example/x.pdf',
               ),
             ),
           ),
@@ -112,6 +112,26 @@ void main() {
         isNull,
       );
       expect(DownloadEligibility.offerFor(book()), isNull);
+    });
+
+    test('http Google Books pdf link (Flatland-style) normalized to https', () {
+      final offer = DownloadEligibility.offerFor(
+        book(
+          access: const AccessInfo(
+            publicDomain: true,
+            accessViewStatus: 'FULL_PUBLIC_DOMAIN',
+            pdf: Pdf(
+              isAvailable: true,
+              downloadLink: 'http://books.google.com/books/download/Flatland.pdf?id=HKackp-vG-YC&output=pdf',
+            ),
+          ),
+        ),
+      );
+      expect(offer?.format, 'pdf');
+      expect(
+        offer?.url,
+        'https://books.google.com/books/download/Flatland.pdf?id=HKackp-vG-YC&output=pdf',
+      );
     });
 
     test('downloadLink parses from Google Books JSON shape', () {

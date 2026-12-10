@@ -3,6 +3,7 @@ import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/core/widgets/heart_button.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/core/routing/app_router.dart';
@@ -83,7 +84,11 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
             IconButton(
               tooltip: strings.shareBook,
               onPressed: () => showShareBookDialog(context, book),
-              icon: const Icon(Icons.share_rounded, color: AppColors.amber),
+              icon: const RaffIconBadge(
+                icon: Icons.ios_share_rounded,
+                size: 38,
+                iconSize: 20,
+              ),
             ),
             HeartButton(book: book),
           ],
@@ -146,7 +151,7 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.navyCard,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.wood),
                     ),
                     child: Text(
@@ -239,29 +244,33 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
               padding: const EdgeInsets.only(top: 18),
               child: Column(
                 children: <Widget>[
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 10,
-                    children: BookStatus.values.map((status) {
-                      final selected = favorite.status == status;
-                      return ChoiceChip(
-                        label: Text(_statusLabel(strings, status)),
-                        selected: selected,
-                        onSelected: (_) => context
-                            .read<FavoritesCubit>()
-                            .setStatus(favorite.id, status),
-                        selectedColor: AppColors.amber,
-                        backgroundColor: AppColors.navyCard,
-                        labelStyle: TextStyle(
-                          color: selected ? AppColors.navy : AppColors.cream,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        side: BorderSide(
-                          color: selected ? AppColors.amber : AppColors.wood,
-                        ),
-                        showCheckmark: false,
-                      );
-                    }).toList(),
+                  RaffChipRail<BookStatus>(
+                    selected: favorite.status,
+                    onSelected: (status) {
+                      if (status != null) {
+                        context.read<FavoritesCubit>().setStatus(
+                          favorite.id,
+                          status,
+                        );
+                      }
+                    },
+                    options: <RaffChipOption<BookStatus>>[
+                      RaffChipOption<BookStatus>(
+                        value: BookStatus.shelf,
+                        label: _statusLabel(strings, BookStatus.shelf),
+                        icon: Icons.shelves,
+                      ),
+                      RaffChipOption<BookStatus>(
+                        value: BookStatus.reading,
+                        label: _statusLabel(strings, BookStatus.reading),
+                        icon: Icons.auto_stories_rounded,
+                      ),
+                      RaffChipOption<BookStatus>(
+                        value: BookStatus.finished,
+                        label: _statusLabel(strings, BookStatus.finished),
+                        icon: Icons.emoji_events_rounded,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 10),
                   TextButton.icon(

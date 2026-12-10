@@ -5,7 +5,7 @@ Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Boo
 
 ## Features (2.5.0)
 
-- Optional account + cloud sync (guest-first): Firebase Auth email/password in Settings; library/shelves/notes/ratings/progress/goal sync to Firestore `users/{uid}` with last-write-wins merge, offline persistence, owner-only `firestore.rules`, account deletion. Owner console steps in `FIREBASE_SYNC.md`; sync is not live until the owner enables Email/Password auth + Firestore.
+- Optional account + cloud sync (guest-first): Firebase Auth email/password in Settings; library/shelves/notes/ratings/progress/goal sync to Firestore `users/{uid}` with last-write-wins merge, offline persistence, owner-only `firestore.rules`, account deletion. Firebase console is configured (Email/Password auth, Firestore, owner-only rules) and Android uses the committed `google-services.json` with the google-services Gradle plugin, so sync is ready in Android builds; setup notes in `FIREBASE_SYNC.md`.
 - Offline downloads only when Google Books legitimately offers a free epub/pdf (`accessInfo` public-domain/free + direct https `downloadLink`); stored in app documents via `path_provider`, listed with storage used, opened via system viewer, deletable. ACS/DRM links are never treated as downloads.
 - ISBN scan (`mobile_scanner`, camera permission) with manual-entry fallback, ISBN-10/13 checksum validation, exact `isbn:` lookup opening book details.
 - Packages added in 2.5.0 (owner-approved by name): `firebase_auth`, `cloud_firestore`, `mobile_scanner`, `path_provider`.

@@ -20,7 +20,7 @@ abstract final class AppConfig {
   /// `package_info_plus` is not an approved direct dependency, so the
   /// force-update gate compares against this constant instead.
   static const String appVersion = '2.5.1';
-  static const String appBuildNumber = '7';
+  static const String appBuildNumber = '8';
 
   static const String googleBooksApiKey = String.fromEnvironment(
     'GOOGLE_BOOKS_API_KEY',

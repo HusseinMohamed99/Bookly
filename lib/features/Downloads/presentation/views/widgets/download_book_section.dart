@@ -30,13 +30,17 @@ class _DownloadBookSectionState extends State<DownloadBookSection> {
   Future<void> _download() async {
     final strings = context.strings;
     setState(() => _busy = true);
-    final item = await _service.download(widget.book);
+    final result = await _service.download(widget.book);
     if (!mounted) return;
     setState(() => _busy = false);
-    customSnackBar(
-      context,
-      item == null ? strings.downloadFailed : strings.downloadDone,
-    );
+    final message = switch (result.failure) {
+      null => strings.downloadDone,
+      DownloadFailure.unavailable ||
+      DownloadFailure.ineligible => strings.downloadFailedUnavailable,
+      DownloadFailure.invalidFile => strings.downloadFailedInvalid,
+      DownloadFailure.network => strings.downloadFailed,
+    };
+    customSnackBar(context, message);
   }
 
   @override

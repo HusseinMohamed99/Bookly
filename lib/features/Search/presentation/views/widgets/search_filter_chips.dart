@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:raff/core/extensions/context_extensions.dart';
-import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/features/Search/data/models/search_filters.dart';
 import 'package:raff/features/Search/presentation/view_model/search_cubit/search_cubit.dart';
 
@@ -28,110 +28,109 @@ class _SearchFilterChipsState extends State<SearchFilterChips> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _row(<Widget>[
-          _chip(
-            strings.filterFieldAll,
-            filters.field == SearchField.all,
-            () => _apply(filters.copyWith(field: SearchField.all)),
-          ),
-          _chip(
-            strings.filterFieldTitle,
-            filters.field == SearchField.title,
-            () => _apply(filters.copyWith(field: SearchField.title)),
-          ),
-          _chip(
-            strings.filterFieldAuthor,
-            filters.field == SearchField.author,
-            () => _apply(filters.copyWith(field: SearchField.author)),
-          ),
-          _chip(
-            strings.filterFieldIsbn,
-            filters.field == SearchField.isbn,
-            () => _apply(filters.copyWith(field: SearchField.isbn)),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        _row(<Widget>[
-          _chip(
-            strings.filterLanguageAny,
-            filters.language == null,
-            () => _apply(filters.copyWith(clearLanguage: true)),
-          ),
-          _chip(
-            strings.filterLanguageArabic,
-            filters.language == 'ar',
-            () => _apply(filters.copyWith(language: 'ar')),
-          ),
-          _chip(
-            strings.filterLanguageEnglish,
-            filters.language == 'en',
-            () => _apply(filters.copyWith(language: 'en')),
-          ),
-          _chip(
-            strings.sortRelevance,
-            filters.sort == SearchSort.relevance,
-            () => _apply(filters.copyWith(sort: SearchSort.relevance)),
-          ),
-          _chip(
-            strings.sortNewest,
-            filters.sort == SearchSort.newest,
-            () => _apply(filters.copyWith(sort: SearchSort.newest)),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        _row(<Widget>[
-          _chip(
-            strings.yearAny,
-            filters.yearWindow == SearchYearWindow.any,
-            () => _apply(filters.copyWith(yearWindow: SearchYearWindow.any)),
-          ),
-          _chip(
-            strings.yearFrom2020,
-            filters.yearWindow == SearchYearWindow.from2020,
-            () =>
-                _apply(filters.copyWith(yearWindow: SearchYearWindow.from2020)),
-          ),
-          _chip(
-            strings.yearFrom2010,
-            filters.yearWindow == SearchYearWindow.from2010,
-            () =>
-                _apply(filters.copyWith(yearWindow: SearchYearWindow.from2010)),
-          ),
-          _chip(
-            strings.yearBefore2010,
-            filters.yearWindow == SearchYearWindow.before2010,
-            () => _apply(
-              filters.copyWith(yearWindow: SearchYearWindow.before2010),
+        RaffChipRail<SearchField>(
+          selected: filters.field,
+          onSelected: (field) {
+            if (field != null) _apply(filters.copyWith(field: field));
+          },
+          options: <RaffChipOption<SearchField>>[
+            RaffChipOption<SearchField>(
+              value: SearchField.all,
+              label: strings.filterFieldAll,
+              icon: Icons.grid_view_rounded,
             ),
+            RaffChipOption<SearchField>(
+              value: SearchField.title,
+              label: strings.filterFieldTitle,
+              icon: Icons.title_rounded,
+            ),
+            RaffChipOption<SearchField>(
+              value: SearchField.author,
+              label: strings.filterFieldAuthor,
+              icon: Icons.person_rounded,
+            ),
+            RaffChipOption<SearchField>(
+              value: SearchField.isbn,
+              label: strings.filterFieldIsbn,
+              icon: Icons.qr_code_2_rounded,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        RaffChipRail<String>(
+          selected: filters.language ?? 'any',
+          onSelected: (lang) => _apply(
+            lang == null || lang == 'any'
+                ? filters.copyWith(clearLanguage: true)
+                : filters.copyWith(language: lang),
           ),
-        ]),
+          options: <RaffChipOption<String>>[
+            RaffChipOption<String>(
+              value: 'any',
+              label: strings.filterLanguageAny,
+              icon: Icons.public_rounded,
+            ),
+            RaffChipOption<String>(
+              value: 'ar',
+              label: strings.filterLanguageArabic,
+              icon: Icons.translate_rounded,
+            ),
+            RaffChipOption<String>(
+              value: 'en',
+              label: strings.filterLanguageEnglish,
+              icon: Icons.language_rounded,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        RaffChipRail<SearchSort>(
+          selected: filters.sort,
+          onSelected: (sort) {
+            if (sort != null) _apply(filters.copyWith(sort: sort));
+          },
+          options: <RaffChipOption<SearchSort>>[
+            RaffChipOption<SearchSort>(
+              value: SearchSort.relevance,
+              label: strings.sortRelevance,
+              icon: Icons.auto_awesome_rounded,
+            ),
+            RaffChipOption<SearchSort>(
+              value: SearchSort.newest,
+              label: strings.sortNewest,
+              icon: Icons.new_releases_rounded,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        RaffChipRail<SearchYearWindow>(
+          selected: filters.yearWindow,
+          onSelected: (window) {
+            if (window != null) _apply(filters.copyWith(yearWindow: window));
+          },
+          options: <RaffChipOption<SearchYearWindow>>[
+            RaffChipOption<SearchYearWindow>(
+              value: SearchYearWindow.any,
+              label: strings.yearAny,
+              icon: Icons.calendar_month_rounded,
+            ),
+            RaffChipOption<SearchYearWindow>(
+              value: SearchYearWindow.from2020,
+              label: strings.yearFrom2020,
+              icon: Icons.event_rounded,
+            ),
+            RaffChipOption<SearchYearWindow>(
+              value: SearchYearWindow.from2010,
+              label: strings.yearFrom2010,
+              icon: Icons.event_note_rounded,
+            ),
+            RaffChipOption<SearchYearWindow>(
+              value: SearchYearWindow.before2010,
+              label: strings.yearBefore2010,
+              icon: Icons.history_rounded,
+            ),
+          ],
+        ),
       ],
     );
   }
-
-  Widget _row(List<Widget> chips) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: <Widget>[
-        for (int i = 0; i < chips.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(width: 8),
-          chips[i],
-        ],
-      ],
-    ),
-  );
-
-  Widget _chip(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-    label: Text(label),
-    selected: selected,
-    onSelected: (_) => onTap(),
-    selectedColor: AppColors.coral,
-    backgroundColor: AppColors.navyCard,
-    labelStyle: TextStyle(
-      color: selected ? AppColors.navy : AppColors.cream,
-      fontWeight: FontWeight.w700,
-    ),
-    side: BorderSide(color: selected ? AppColors.coral : AppColors.wood),
-    showCheckmark: false,
-  );
 }

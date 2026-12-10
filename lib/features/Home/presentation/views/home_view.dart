@@ -1,5 +1,6 @@
 import 'package:raff/core/extensions/context_extensions.dart';
 import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/features/Home/presentation/views/widgets/home_view_body.dart';
 import 'package:raff/features/Library/presentation/views/library_view.dart';
 import 'package:raff/features/Search/presentation/views/widgets/search_view_body.dart';
@@ -36,24 +37,42 @@ class _HomeViewState extends State<HomeView> {
         selectedIndex: _selectedIndex,
         onDestinationSelected: _selectTab,
         backgroundColor: AppColors.navyLight,
-        indicatorColor: AppColors.coral,
+        indicatorColor: Colors.transparent,
         destinations: <NavigationDestination>[
           NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded, color: AppColors.navy),
+            icon: const Icon(
+              Icons.auto_stories_outlined,
+              color: AppColors.muted,
+            ),
+            selectedIcon: const RaffIconBadge(
+              icon: Icons.auto_stories_rounded,
+              filled: true,
+              size: 42,
+              iconSize: 22,
+            ),
             label: strings.navHome,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.search_rounded),
-            selectedIcon: const Icon(
-              Icons.search_rounded,
-              color: AppColors.navy,
+            icon: const Icon(
+              Icons.manage_search_rounded,
+              color: AppColors.muted,
+            ),
+            selectedIcon: const RaffIconBadge(
+              icon: Icons.manage_search_rounded,
+              filled: true,
+              size: 42,
+              iconSize: 22,
             ),
             label: strings.navSearch,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.shelves),
-            selectedIcon: const Icon(Icons.shelves, color: AppColors.navy),
+            icon: const Icon(Icons.shelves, color: AppColors.muted),
+            selectedIcon: const RaffIconBadge(
+              icon: Icons.shelves,
+              filled: true,
+              size: 42,
+              iconSize: 22,
+            ),
             label: strings.navShelf,
           ),
         ],

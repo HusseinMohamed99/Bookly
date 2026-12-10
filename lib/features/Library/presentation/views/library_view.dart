@@ -24,9 +24,13 @@ class LibraryViewBody extends StatefulWidget {
   State<LibraryViewBody> createState() => _LibraryViewBodyState();
 }
 
+enum _LibrarySort { recent, title, rating, progress }
+
 class _LibraryViewBodyState extends State<LibraryViewBody> {
   BookStatus? _filter;
   String? _shelfFilter;
+  String _query = '';
+  _LibrarySort _sort = _LibrarySort.recent;
 
   String _statusLabel(AppStrings strings, BookStatus status) {
     switch (status) {
@@ -44,14 +48,40 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
     final strings = AppStrings.of(context);
     return BlocBuilder<FavoritesCubit, FavoritesState>(
       builder: (context, state) {
-        final visible = state.books
-            .where(
-              (book) =>
-                  (_filter == null || book.status == _filter) &&
-                  (_shelfFilter == null ||
-                      book.shelfIds.contains(_shelfFilter)),
-            )
-            .toList();
+        final query = _query.trim().toLowerCase();
+        final visible =
+            state.books
+                .where(
+                  (book) =>
+                      (_filter == null || book.status == _filter) &&
+                      (_shelfFilter == null ||
+                          book.shelfIds.contains(_shelfFilter)) &&
+                      (query.isEmpty ||
+                          book.title.toLowerCase().contains(query) ||
+                          (book.author ?? '').toLowerCase().contains(query)),
+                )
+                .toList()
+              ..sort((a, b) {
+                switch (_sort) {
+                  case _LibrarySort.recent:
+                    final at = a.lastOpenedAt;
+                    final bt = b.lastOpenedAt;
+                    if (at == null && bt == null) return 0;
+                    if (at == null) return 1;
+                    if (bt == null) return -1;
+                    return bt.compareTo(at);
+                  case _LibrarySort.title:
+                    return a.title.toLowerCase().compareTo(
+                      b.title.toLowerCase(),
+                    );
+                  case _LibrarySort.rating:
+                    return b.personalRating.compareTo(a.personalRating);
+                  case _LibrarySort.progress:
+                    return (b.progressFraction ?? 0).compareTo(
+                      a.progressFraction ?? 0,
+                    );
+                }
+              });
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: <Widget>[
@@ -163,6 +193,74 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
               ],
             ),
             const SizedBox(height: 20),
+            TextField(
+              onChanged: (value) => setState(() => _query = value),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: strings.librarySearchHint,
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.coral,
+                ),
+                filled: true,
+                fillColor: AppColors.navyCard,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: AppColors.wood),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: AppColors.wood),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: AppColors.coral),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Text(
+                  strings.sortLibrary,
+                  style: AppTextStyles.textStyle14(
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      for (final (sort, label) in <(_LibrarySort, String)>[
+                        (_LibrarySort.recent, strings.sortRecent),
+                        (_LibrarySort.title, strings.sortTitle),
+                        (_LibrarySort.rating, strings.sortRating),
+                        (_LibrarySort.progress, strings.sortProgress),
+                      ])
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _sort == sort,
+                          onSelected: (_) => setState(() => _sort = sort),
+                          selectedColor: AppColors.coral,
+                          backgroundColor: AppColors.navyCard,
+                          labelStyle: TextStyle(
+                            color: _sort == sort
+                                ? AppColors.navy
+                                : AppColors.cream,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          side: const BorderSide(color: AppColors.wood),
+                          showCheckmark: false,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
             Wrap(
               spacing: 10,
               children: <Widget>[
@@ -175,7 +273,11 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
             if (state.books.isEmpty)
               ShelfEmptyView(message: strings.shelfEmpty)
             else if (visible.isEmpty)
-              ShelfEmptyView(message: strings.shelfFilterEmpty)
+              ShelfEmptyView(
+                message: query.isNotEmpty
+                    ? strings.librarySearchEmpty
+                    : strings.shelfFilterEmpty,
+              )
             else
               ...visible.map(
                 (book) => _FavoriteRow(

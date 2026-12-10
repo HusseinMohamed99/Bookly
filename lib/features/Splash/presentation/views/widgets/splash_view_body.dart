@@ -8,6 +8,9 @@ import 'package:raff/features/Splash/presentation/views/widgets/animated_text.da
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:raff/core/services/service_locator.dart';
+import 'package:raff/features/Onboarding/presentation/views/onboarding_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Night Shelf splash: logo mark, Raff — رفّ, bilingual tagline, and a
 /// row of book spines standing on the wooden plank (one leaning).
@@ -49,7 +52,11 @@ class _SplashViewBodyState extends State<SplashViewBody>
       if (!mounted) {
         return;
       }
-      GoRouter.of(context).go(AppRouter.homeView);
+      final seen =
+          getIt.get<SharedPreferences>().getBool(OnboardingView.seenKey) ??
+          false;
+      GoRouter.of(context)
+          .go(seen ? AppRouter.homeView : AppRouter.onboardingView);
     });
   }
 

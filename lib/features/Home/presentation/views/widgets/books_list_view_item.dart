@@ -17,50 +17,60 @@ class BooksListViewItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () =>
-          GoRouter.of(context)
-              .push(AppRouter.bookDetailsView, extra: bookModel),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: <Widget>[
-            BookCover(
-              imageUrl: bookModel.thumbnailUrl,
-              title: bookModel.displayTitle,
-              width: 64,
-              height: 94,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    bookModel.displayTitle.isEmpty
-                        ? strings.untitled
-                        : bookModel.displayTitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.textStyle16(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    bookModel.displayAuthor.isEmpty
-                        ? strings.unknownAuthor
-                        : bookModel.displayAuthor,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.textStyle14(color: AppColors.muted),
-                  ),
-                ],
+    final title = bookModel.displayTitle.isEmpty
+        ? strings.untitled
+        : bookModel.displayTitle;
+    final author = bookModel.displayAuthor.isEmpty
+        ? strings.unknownAuthor
+        : bookModel.displayAuthor;
+    return Semantics(
+      button: true,
+      label: '$title — $author',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () =>
+            GoRouter.of(context)
+                .push(AppRouter.bookDetailsView, extra: bookModel),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: <Widget>[
+              BookCover(
+                imageUrl: bookModel.thumbnailUrl,
+                title: bookModel.displayTitle,
+                width: 64,
+                height: 94,
               ),
-            ),
-            HeartButton(book: bookModel),
-          ],
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      bookModel.displayTitle.isEmpty
+                          ? strings.untitled
+                          : bookModel.displayTitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.textStyle16(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      bookModel.displayAuthor.isEmpty
+                          ? strings.unknownAuthor
+                          : bookModel.displayAuthor,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.textStyle14(color: AppColors.muted),
+                    ),
+                  ],
+                ),
+              ),
+              HeartButton(book: bookModel),
+            ],
+          ),
         ),
       ),
     );

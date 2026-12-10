@@ -354,6 +354,21 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     continueBook: continueBook ?? state.continueBook,
   );
 
+  /// Erases every piece of shelf data from the device (settings reset).
+  /// Emits the empty state first, then removes persisted keys.
+  Future<void> resetAll() async {
+    if (!isClosed) {
+      emit(const FavoritesState(<FavoriteBook>[]));
+    }
+    await Future.wait(<Future<bool>>[
+      _preferences.remove(storageKey),
+      _preferences.remove(shelvesKey),
+      _preferences.remove(goalKey),
+      _preferences.remove(readingDaysKey),
+      _preferences.remove(continueKey),
+    ]);
+  }
+
   Future<void> _updateBook(
     String id,
     FavoriteBook Function(FavoriteBook book) update,
@@ -362,7 +377,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   );
 
   Future<void> _saveBooks(List<FavoriteBook> books) async {
-    emit(_copy(books: books));
+    if (!isClosed) {
+      emit(_copy(books: books));
+    }
     await _preferences.setString(
       storageKey,
       jsonEncode(books.map((book) => book.toJson()).toList()),
@@ -370,7 +387,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   Future<void> _saveShelves(List<CustomShelf> shelves) async {
-    emit(_copy(shelves: shelves));
+    if (!isClosed) {
+      emit(_copy(shelves: shelves));
+    }
     await _preferences.setString(
       shelvesKey,
       jsonEncode(shelves.map((shelf) => shelf.toJson()).toList()),
@@ -378,7 +397,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   Future<void> _saveContinue(FavoriteBook book) async {
-    emit(_copy(continueBook: book));
+    if (!isClosed) {
+      emit(_copy(continueBook: book));
+    }
     await _preferences.setString(continueKey, jsonEncode(book.toJson()));
   }
 }

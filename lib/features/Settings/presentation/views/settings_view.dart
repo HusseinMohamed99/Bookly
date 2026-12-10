@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:raff/core/caching/app_cache_store.dart';
 import 'package:raff/core/extensions/context_extensions.dart';
 import 'package:raff/core/localization/locale_cubit.dart';
+import 'package:raff/core/services/app_config.dart';
 import 'package:raff/core/services/reminder_service.dart';
+import 'package:raff/core/utils/constants.dart';
+import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/core/services/service_locator.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
@@ -174,6 +177,62 @@ class SettingsView extends StatelessWidget {
                   icon: const Icon(Icons.language_rounded),
                   label: Text(strings.languageToggleLabel),
                 ),
+                const SizedBox(height: 32),
+                _SectionTitle(strings.aboutRaff),
+                const SizedBox(height: 8),
+                Text(
+                  '${strings.appTitle} — ${strings.tagline}',
+                  style: AppTextStyles.textStyle16(color: AppColors.muted),
+                ),
+                Text(
+                  strings.versionLabel(AppConfig.appVersion),
+                  style: AppTextStyles.textStyle14(color: AppColors.muted),
+                ),
+                const SizedBox(height: 20),
+                _SectionTitle(strings.privacyTitle),
+                const SizedBox(height: 8),
+                Text(
+                  strings.privacyBody,
+                  style: AppTextStyles.textStyle14(color: AppColors.muted),
+                ),
+                const SizedBox(height: 20),
+                _SectionTitle(strings.supportTitle),
+                const SizedBox(height: 8),
+                Text(
+                  strings.supportBody,
+                  style: AppTextStyles.textStyle14(color: AppColors.muted),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => urlLauncher(
+                    context,
+                    'https://github.com/HusseinMohamed99/Raff/issues',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.amber,
+                    side: const BorderSide(color: AppColors.wood),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(Icons.support_agent_rounded),
+                  label: Text(strings.supportTitle),
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => _confirmReset(context),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.coral,
+                    side: const BorderSide(color: AppColors.coral),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(Icons.delete_forever_rounded),
+                  label: Text(strings.resetData),
+                ),
               ],
             );
           },
@@ -195,6 +254,48 @@ class SettingsView extends StatelessWidget {
     side: BorderSide(color: selected ? AppColors.coral : AppColors.wood),
     showCheckmark: false,
   );
+
+  Future<void> _confirmReset(BuildContext context) async {
+    final strings = context.strings;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.resetDataConfirmTitle),
+        content: Text(strings.resetDataConfirmBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.coral,
+              foregroundColor: AppColors.navy,
+            ),
+            child: Text(strings.resetData),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+    await context.read<FavoritesCubit>().resetAll();
+    await getIt.get<AppCacheStore>().clearAll();
+    if (context.mounted) {
+      customSnackBar(context, strings.dataErased);
+    }
+  }
+
+  String _reminderBody(BuildContext context) {
+    final strings = context.strings;
+    final continueBook = context.read<FavoritesCubit>().state.continueBook;
+    if (continueBook != null && continueBook.title.isNotEmpty) {
+      return strings.reminderContinueBody(continueBook.title);
+    }
+    return strings.reminderBody;
+  }
 
   Future<void> _toggleReminder(
     BuildContext context,
@@ -220,7 +321,7 @@ class SettingsView extends StatelessWidget {
       hour: state.reminderHour,
       minute: state.reminderMinute,
       title: strings.appTitle,
-      body: strings.reminderBody,
+      body: _reminderBody(context),
     );
     await cubit.setReminder(enabled: true);
   }
@@ -244,7 +345,7 @@ class SettingsView extends StatelessWidget {
       hour: picked.hour,
       minute: picked.minute,
       title: strings.appTitle,
-      body: strings.reminderBody,
+      body: _reminderBody(context),
     );
     if (context.mounted) {
       await context.read<SettingsCubit>().setReminder(

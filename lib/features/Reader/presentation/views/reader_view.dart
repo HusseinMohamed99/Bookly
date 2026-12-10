@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,8 @@ import 'package:raff/features/Library/presentation/view_model/favorites_cubit/fa
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_state.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_cubit.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_state.dart';
+import 'package:raff/core/services/service_locator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// In-app reader: the Google Books preview embedded via WebView (package
@@ -31,6 +35,12 @@ class _ReaderViewState extends State<ReaderView> {
   WebViewController? _previewController;
   bool _previewLoading = true;
   bool _previewFailed = false;
+  final DateTime _sessionStart = DateTime.now();
+  Timer? _sessionTimer;
+  int _sessionMinutes = 0;
+  List<int> _bookmarks = <int>[];
+
+  String get _bookmarksKey => 'raff_reader_bookmarks_${bookModel.favoriteId}';
 
   BookModel get bookModel => widget.bookModel;
 
@@ -38,6 +48,42 @@ class _ReaderViewState extends State<ReaderView> {
   void initState() {
     super.initState();
     _loadPreview();
+    _bookmarks =
+        (getIt.get<SharedPreferences>().getStringList(_bookmarksKey) ??
+                const <String>[])
+            .map(int.tryParse)
+            .whereType<int>()
+            .toList()
+          ..sort();
+    _sessionTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) {
+        setState(
+          () => _sessionMinutes = DateTime.now()
+              .difference(_sessionStart)
+              .inMinutes,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sessionTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _toggleBookmark(int page) async {
+    setState(() {
+      if (_bookmarks.contains(page)) {
+        _bookmarks.remove(page);
+      } else {
+        _bookmarks = <int>[..._bookmarks, page]..sort();
+      }
+    });
+    await getIt.get<SharedPreferences>().setStringList(
+      _bookmarksKey,
+      _bookmarks.map((page) => '$page').toList(),
+    );
   }
 
   /// Builds the embeddable Google Books preview URL from the real volume
@@ -192,6 +238,67 @@ class _ReaderViewState extends State<ReaderView> {
                         style: AppTextStyles.textStyle14(
                           color: AppColors.muted,
                         ),
+                      ),
+                    const SizedBox(height: 10),
+                    Text(
+                      strings.sessionMinutes(_sessionMinutes),
+                      style: AppTextStyles.textStyle14(color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            strings.readerBookmarks,
+                            style: AppTextStyles.textStyle16(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: favorite == null
+                              ? null
+                              : () => _toggleBookmark(progress),
+                          icon: Icon(
+                            _bookmarks.contains(progress)
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            color: AppColors.coral,
+                          ),
+                          label: Text(strings.addBookmark),
+                        ),
+                      ],
+                    ),
+                    if (_bookmarks.isEmpty)
+                      Text(
+                        strings.noBookmarks,
+                        style: AppTextStyles.textStyle14(
+                          color: AppColors.muted,
+                        ),
+                      )
+                    else
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: <Widget>[
+                          for (final page in _bookmarks)
+                            InputChip(
+                              label: Text(strings.bookmarkPage(page)),
+                              avatar: const Icon(
+                                Icons.bookmark_rounded,
+                                size: 18,
+                                color: AppColors.coral,
+                              ),
+                              onPressed: favorite == null
+                                  ? null
+                                  : () => context
+                                        .read<FavoritesCubit>()
+                                        .setProgress(favorite.id, page),
+                              onDeleted: () => _toggleBookmark(page),
+                              backgroundColor: AppColors.navyCard,
+                              side: const BorderSide(color: AppColors.wood),
+                            ),
+                        ],
                       ),
                   ],
                 );

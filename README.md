@@ -1,9 +1,9 @@
 # Raff — رفّ | كتب مجانية
 
-Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.3.0+5`.
+Raff (رفّ, "shelf") is a Flutter free-ebooks browser built on the [Google Books API](https://developers.google.com/books/docs/v1/using) (requires a Google Books API key via `--dart-define`). Application ID: `com.hsmsoftware.raff`. Version `2.4.0+6` (source; downloadable signed APK is v2.3.0 until the 2.4.0 release is published).
 
 
-## Features (2.3.0)
+## Features (2.4.0)
 
 - Pagination with explicit load-more for search and categories (quota-friendly, no prefetch), advanced search (title/author/ISBN qualifiers, language, sort, year window), and an offline first-page cache labelled with its real last-updated date; explicit 429 quota state.
 - Continue reading + per-book progress, yearly reading goal, reading streak, custom named shelves, per-book notes and personal rating, clipboard JSON backup export/import.
@@ -213,3 +213,19 @@ English section, version 2.3.0, “Coming soon” download, «لا توجد
 debug-signed disclosure). Publish via GitHub repo → Settings → Pages →
 deploy from branch `master`, folder `/docs`. Replace the screenshot
 slots and fill size/date first — see `docs/README-slots.md`.
+
+
+## Privacy & Data Safety
+
+- No account or sign-in. Shelf, shelves, notes, personal ratings, reading
+  progress, goal, streak and reader bookmarks are stored **on the device
+  only** (shared_preferences) and can be erased in Settings → Erase all
+  my data, or exported/imported as a JSON backup the owner copies.
+- Books, metadata and previews come from the Google Books API (internet
+  required for search/browse; saved shelf and cached pages work offline).
+- Sentry crash reporting and Firebase Remote Config run **only** when the
+  developer enables them via `--dart-define` keys in a release build;
+  without them the app runs fully without either.
+- Daily reading reminder is a local notification scheduled on-device.
+- No ads, no in-app purchases, no sale of data. Public privacy policy:
+  https://husseinmohamed99.github.io/Raff/privacy.html

@@ -429,6 +429,14 @@ class AppStrings {
     'التنزيل ما كملش. اتأكد من النت وحاول تاني.',
     'Download did not finish. Check your connection and retry.',
   );
+  String get downloadFailedUnavailable => _pick(
+    'Google Books مش بيقدّم الملف ده للتنزيل دلوقتي. جرّب كتاب تاني أو حاول بعدين.',
+    'Google Books is not serving this file for download right now. Try another book or retry later.',
+  );
+  String get downloadFailedInvalid => _pick(
+    'اللي وصل مش ملف كتاب صالح، فما حفظناهوش. حاول تاني بعد شوية.',
+    'What arrived was not a valid book file, so it was not saved. Please retry later.',
+  );
   String get downloadedBadge => _pick('منزّل على جهازك', 'On your device');
   String get openDownload => _pick('افتح النسخة', 'Open copy');
   String get deleteDownload => _pick('احذف النسخة', 'Delete copy');

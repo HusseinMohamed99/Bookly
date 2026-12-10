@@ -2,6 +2,8 @@ import 'package:raff/core/localization/app_strings.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/features/Home/presentation/views/widgets/custom_app_bar.dart';
+import 'package:go_router/go_router.dart';
+import 'package:raff/core/routing/app_router.dart';
 import 'package:raff/features/Search/presentation/view_model/search_cubit/search_cubit.dart';
 import 'package:raff/features/Search/presentation/views/widgets/custom_search_text_field.dart';
 import 'package:raff/features/Search/presentation/views/widgets/search_filter_chips.dart';
@@ -61,6 +63,20 @@ class _SearchViewBodyState extends State<SearchViewBody> {
             setState(() {});
             context.read<SearchCubit>().onQueryChanged('');
           },
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => GoRouter.of(context).push(AppRouter.isbnScanView),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.amber,
+            side: const BorderSide(color: AppColors.wood),
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          icon: const Icon(Icons.qr_code_scanner_rounded),
+          label: Text(strings.isbnScanTitle),
         ),
         const SizedBox(height: 16),
         const SearchFilterChips(),

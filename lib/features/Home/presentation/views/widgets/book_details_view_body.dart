@@ -8,6 +8,7 @@ import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/core/routing/app_router.dart';
 import 'package:raff/features/Home/presentation/views/widgets/share_book_dialog.dart';
 import 'package:raff/features/Home/presentation/views/widgets/similar_book_list_view.dart';
+import 'package:raff/features/Downloads/presentation/views/widgets/download_book_section.dart';
 import 'package:raff/features/Library/data/models/favorite_book.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_state.dart';
@@ -226,6 +227,8 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
             ),
           ],
         ),
+        const SizedBox(height: 16),
+        DownloadBookSection(book: book),
         BlocBuilder<FavoritesCubit, FavoritesState>(
           builder: (context, state) {
             final favorite = state.byId(book.favoriteId);

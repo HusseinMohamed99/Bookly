@@ -7,7 +7,6 @@ class SettingsState extends Equatable {
   const SettingsState({
     this.readerFontSize = 18,
     this.readerLineSpacing = ReaderLineSpacing.normal,
-    this.readerTheme = ReaderTheme.night,
     this.resultsLanguage,
     this.reminderEnabled = false,
     this.reminderHour = 20,
@@ -19,9 +18,6 @@ class SettingsState extends Equatable {
   /// Reader text line height multiplier (see [ReaderLineSpacing]).
   final double readerLineSpacing;
 
-  /// Reader page theme (night/sepia/light); the app itself is dark-only.
-  final ReaderTheme readerTheme;
-
   /// `ar`/`en` langRestrict for shelves+search, null = any.
   final String? resultsLanguage;
   final bool reminderEnabled;
@@ -31,7 +27,6 @@ class SettingsState extends Equatable {
   SettingsState copyWith({
     double? readerFontSize,
     double? readerLineSpacing,
-    ReaderTheme? readerTheme,
     String? resultsLanguage,
     bool clearResultsLanguage = false,
     bool? reminderEnabled,
@@ -40,7 +35,6 @@ class SettingsState extends Equatable {
   }) => SettingsState(
     readerFontSize: readerFontSize ?? this.readerFontSize,
     readerLineSpacing: readerLineSpacing ?? this.readerLineSpacing,
-    readerTheme: readerTheme ?? this.readerTheme,
     resultsLanguage: clearResultsLanguage
         ? null
         : (resultsLanguage ?? this.resultsLanguage),
@@ -53,7 +47,6 @@ class SettingsState extends Equatable {
   List<Object?> get props => <Object?>[
     readerFontSize,
     readerLineSpacing,
-    readerTheme,
     resultsLanguage,
     reminderEnabled,
     reminderHour,

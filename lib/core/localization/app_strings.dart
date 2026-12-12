@@ -360,10 +360,6 @@ class AppStrings {
 
   // Reader pro: settings, highlights & notes, export.
   String get readerSettings => _pick('إعدادات القراءة', 'Reading settings');
-  String get readerThemeLabel => _pick('لون الصفحة', 'Page theme');
-  String get readerThemeNight => _pick('ليلي', 'Night');
-  String get readerThemeSepia => _pick('ورقي', 'Sepia');
-  String get readerThemeLight => _pick('فاتح', 'Light');
   String get readerLineSpacingLabel => _pick('تباعد السطور', 'Line spacing');
   String get spacingCompact => _pick('مضغوط', 'Compact');
   String get spacingNormal => _pick('عادي', 'Normal');

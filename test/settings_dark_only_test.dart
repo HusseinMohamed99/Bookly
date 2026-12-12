@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:raff/core/localization/locale_cubit.dart';
 import 'package:raff/core/services/service_locator.dart';
 import 'package:raff/core/theme/app_theme.dart';
+import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_cubit.dart';
+import 'package:raff/features/Reader/data/reader_theme.dart';
 import 'package:raff/features/Settings/presentation/views/settings_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +17,11 @@ void main() {
 
   test('app theme is dark only', () {
     expect(AppTheme.dark.brightness, Brightness.dark);
+  });
+
+  test('reader page is always night', () {
+    expect(ReaderNightTheme.pageColor, AppColors.navy);
+    expect(ReaderNightTheme.textColor, AppColors.cream);
   });
 
   testWidgets('settings redesign: grouped cards, no theme options', (
@@ -58,6 +65,9 @@ void main() {
     expect(find.text('نهاري'), findsNothing);
     expect(find.text('حسب الجهاز'), findsNothing);
     expect(find.text('المظهر'), findsNothing);
+    expect(find.text('لون الصفحة'), findsNothing);
+    expect(find.text('ورقي'), findsNothing);
+    expect(find.text('فاتح'), findsNothing);
     // No giant outlined-button stack.
     expect(find.byType(OutlinedButton), findsNothing);
 

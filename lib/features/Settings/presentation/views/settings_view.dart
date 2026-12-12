@@ -475,7 +475,7 @@ class _HeroCard extends StatelessWidget {
       child: Row(
         children: <Widget>[
           const RaffIconBadge(
-            icon: Icons.dark_mode_rounded,
+            icon: Icons.nightlight_round,
             size: 56,
             iconSize: 30,
             filled: true,
@@ -622,7 +622,7 @@ class _RowHeader extends StatelessWidget {
             style: AppTextStyles.textStyle16(fontWeight: FontWeight.w700),
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
   }

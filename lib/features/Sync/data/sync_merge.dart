@@ -1,5 +1,6 @@
 import 'package:raff/features/Library/data/models/custom_shelf.dart';
 import 'package:raff/features/Library/data/models/favorite_book.dart';
+import 'package:raff/features/Reader/data/page_highlight.dart';
 
 /// Pure last-write-wins merge for optional cloud sync.
 ///
@@ -36,6 +37,23 @@ abstract final class SyncMerge {
     List<CustomShelf> remote,
   ) {
     final byId = <String, CustomShelf>{for (final s in local) s.id: s};
+    for (final candidate in remote) {
+      final current = byId[candidate.id];
+      if (current == null || _isNewer(candidate.updatedAt, current.updatedAt)) {
+        byId[candidate.id] = candidate;
+      }
+    }
+    return byId.values.toList();
+  }
+
+  /// Highlights merge per id like books; tombstones ([PageHighlight.deleted])
+  /// participate so a deletion on one device wins over a stale live copy
+  /// instead of the highlight resurrecting.
+  static List<PageHighlight> highlights(
+    List<PageHighlight> local,
+    List<PageHighlight> remote,
+  ) {
+    final byId = <String, PageHighlight>{for (final h in local) h.id: h};
     for (final candidate in remote) {
       final current = byId[candidate.id];
       if (current == null || _isNewer(candidate.updatedAt, current.updatedAt)) {

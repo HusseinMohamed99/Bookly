@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:raff/core/extensions/context_extensions.dart';
 import 'package:raff/core/theme/app_colors.dart';
+import 'package:raff/core/widgets/custom_snack_bar.dart';
 import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/utils/constants.dart';
@@ -12,17 +14,23 @@ import 'package:raff/core/widgets/book_cover.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_state.dart';
+import 'package:raff/features/Reader/data/page_highlight.dart';
+import 'package:raff/features/Reader/data/reader_theme.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_cubit.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_state.dart';
 import 'package:raff/core/services/service_locator.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// In-app reader: the Google Books preview embedded via WebView (package
-/// approved by the owner by name, 2026-12-09), progress tracking and a
-/// comfortable-font description. Preview availability is publisher-set;
-/// when there is no preview link, or the embed fails to load, the UI says
-/// so honestly and offers the browser as a fallback.
+/// approved by the owner by name, 2026-12-09), progress tracking, reading
+/// settings (font size, line spacing, night/sepia/light page themes),
+/// per-page highlights + notes with export, and bookmarks. Preview
+/// availability is publisher-set; when there is no preview link, or the
+/// embed fails to load, the UI says so honestly and offers the browser
+/// as a fallback. Reader settings style Raff's own text — the preview
+/// embed renders its pages its own way and cannot be re-styled here.
 class ReaderView extends StatefulWidget {
   const ReaderView({super.key, required this.bookModel});
 
@@ -40,10 +48,20 @@ class _ReaderViewState extends State<ReaderView> {
   Timer? _sessionTimer;
   int _sessionMinutes = 0;
   List<int> _bookmarks = <int>[];
+  List<PageHighlight> _highlights = <PageHighlight>[];
 
   String get _bookmarksKey => 'raff_reader_bookmarks_${bookModel.favoriteId}';
 
   BookModel get bookModel => widget.bookModel;
+
+  ReaderHighlightsStore get _highlightsStore =>
+      ReaderHighlightsStore(getIt.get<SharedPreferences>());
+
+  static const List<Color> _highlightColors = <Color>[
+    AppColors.amber,
+    AppColors.coral,
+    AppColors.muted,
+  ];
 
   @override
   void initState() {
@@ -56,6 +74,7 @@ class _ReaderViewState extends State<ReaderView> {
             .whereType<int>()
             .toList()
           ..sort();
+    _highlights = _highlightsStore.forBook(bookModel.favoriteId);
     _sessionTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) {
         setState(
@@ -71,6 +90,13 @@ class _ReaderViewState extends State<ReaderView> {
   void dispose() {
     _sessionTimer?.cancel();
     super.dispose();
+  }
+
+  void _refreshHighlights() {
+    if (!mounted) return;
+    setState(
+      () => _highlights = _highlightsStore.forBook(bookModel.favoriteId),
+    );
   }
 
   Future<void> _toggleBookmark(int page) async {
@@ -133,273 +159,766 @@ class _ReaderViewState extends State<ReaderView> {
       ..loadRequest(uri);
   }
 
+  Future<void> _showReaderSettings() {
+    final strings = context.strings;
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.navyCard,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => BlocBuilder<SettingsCubit, SettingsState>(
+        builder: (context, state) {
+          final cubit = context.read<SettingsCubit>();
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      const RaffIconBadge(icon: Icons.tune_rounded),
+                      const SizedBox(width: 12),
+                      Text(
+                        strings.readerSettings,
+                        style: AppTextStyles.textStyle18(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    strings.readerFontSize,
+                    style: AppTextStyles.textStyle14(
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Row(
+                    children: <Widget>[
+                      IconButton(
+                        onPressed: () =>
+                            cubit.setReaderFontSize(state.readerFontSize - 1),
+                        icon: const Icon(Icons.text_decrease_rounded),
+                      ),
+                      Expanded(
+                        child: Slider(
+                          value: state.readerFontSize,
+                          min: 14,
+                          max: 28,
+                          divisions: 14,
+                          activeColor: AppColors.coral,
+                          label: state.readerFontSize.round().toString(),
+                          onChanged: cubit.setReaderFontSize,
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () =>
+                            cubit.setReaderFontSize(state.readerFontSize + 1),
+                        icon: const Icon(Icons.text_increase_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  RaffChipRail<double>(
+                    caption: strings.readerLineSpacingLabel,
+                    captionIcon: Icons.format_line_spacing_rounded,
+                    selected:
+                        ReaderLineSpacing.presets.contains(
+                          state.readerLineSpacing,
+                        )
+                        ? state.readerLineSpacing
+                        : null,
+                    onSelected: (spacing) {
+                      if (spacing != null) {
+                        cubit.setReaderLineSpacing(spacing);
+                      }
+                    },
+                    options: <RaffChipOption<double>>[
+                      RaffChipOption<double>(
+                        value: ReaderLineSpacing.compact,
+                        label: strings.spacingCompact,
+                      ),
+                      RaffChipOption<double>(
+                        value: ReaderLineSpacing.normal,
+                        label: strings.spacingNormal,
+                      ),
+                      RaffChipOption<double>(
+                        value: ReaderLineSpacing.relaxed,
+                        label: strings.spacingRelaxed,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  RaffChipRail<ReaderTheme>(
+                    caption: strings.readerThemeLabel,
+                    captionIcon: Icons.palette_rounded,
+                    selected: state.readerTheme,
+                    onSelected: (theme) {
+                      if (theme != null) cubit.setReaderTheme(theme);
+                    },
+                    options: <RaffChipOption<ReaderTheme>>[
+                      RaffChipOption<ReaderTheme>(
+                        value: ReaderTheme.night,
+                        label: strings.readerThemeNight,
+                        icon: Icons.nightlight_round,
+                      ),
+                      RaffChipOption<ReaderTheme>(
+                        value: ReaderTheme.sepia,
+                        label: strings.readerThemeSepia,
+                        icon: Icons.menu_book_rounded,
+                      ),
+                      RaffChipOption<ReaderTheme>(
+                        value: ReaderTheme.light,
+                        label: strings.readerThemeLight,
+                        icon: Icons.wb_sunny_rounded,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    strings.readerSettingsNote,
+                    style: AppTextStyles.textStyle14(color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _editHighlight({
+    PageHighlight? existing,
+    required int currentPage,
+  }) async {
+    final strings = context.strings;
+    final pageController = TextEditingController(
+      text: '${existing?.page ?? currentPage}',
+    );
+    final quoteController = TextEditingController(text: existing?.quote);
+    final noteController = TextEditingController(text: existing?.note);
+    var colorIndex = existing?.colorIndex ?? 0;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(
+            existing == null ? strings.addHighlight : strings.editHighlight,
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                TextField(
+                  controller: pageController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: strings.highlightPageLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: quoteController,
+                  maxLines: 3,
+                  maxLength: PageHighlight.maxQuoteLength,
+                  decoration: InputDecoration(
+                    labelText: strings.highlightQuoteLabel,
+                    hintText: strings.highlightQuoteHint,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: noteController,
+                  maxLines: 3,
+                  maxLength: PageHighlight.maxNoteLength,
+                  decoration: InputDecoration(
+                    labelText: strings.highlightNoteLabel,
+                    hintText: strings.highlightNoteHint,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  strings.highlightColorLabel,
+                  style: AppTextStyles.textStyle14(color: AppColors.muted),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: <Widget>[
+                    for (var i = 0; i < _highlightColors.length; i++)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 10),
+                        child: InkWell(
+                          onTap: () => setDialogState(() => colorIndex = i),
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: _highlightColors[i],
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: colorIndex == i
+                                    ? AppColors.cream
+                                    : Colors.transparent,
+                                width: 3,
+                              ),
+                            ),
+                            child: colorIndex == i
+                                ? const Icon(
+                                    Icons.check_rounded,
+                                    size: 18,
+                                    color: AppColors.navy,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            if (existing != null)
+              TextButton(
+                onPressed: () async {
+                  await _highlightsStore.remove(existing.id);
+                  if (dialogContext.mounted) {
+                    Navigator.of(dialogContext).pop(true);
+                  }
+                },
+                child: Text(
+                  strings.deleteHighlight,
+                  style: const TextStyle(color: AppColors.coral),
+                ),
+              ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(strings.cancel),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final page = int.tryParse(pageController.text.trim());
+                final now = DateTime.now();
+                final highlight = PageHighlight(
+                  id:
+                      existing?.id ??
+                      '${bookModel.favoriteId}_${now.microsecondsSinceEpoch}',
+                  bookId: bookModel.favoriteId,
+                  page: page ?? -1,
+                  quote: quoteController.text.trim(),
+                  note: noteController.text.trim(),
+                  colorIndex: colorIndex,
+                  createdAt: existing?.createdAt ?? now,
+                  updatedAt: now,
+                );
+                final ok = await _highlightsStore.upsert(highlight);
+                if (!dialogContext.mounted) return;
+                if (ok) {
+                  Navigator.of(dialogContext).pop(true);
+                } else {
+                  customSnackBar(dialogContext, strings.highlightInvalid);
+                }
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.coral,
+                foregroundColor: AppColors.navy,
+              ),
+              child: Text(strings.save),
+            ),
+          ],
+        ),
+      ),
+    );
+    pageController.dispose();
+    quoteController.dispose();
+    noteController.dispose();
+    if (saved == true && mounted) {
+      _refreshHighlights();
+      customSnackBar(context, strings.highlightSaved);
+    }
+  }
+
+  String get _exportText => buildHighlightsExport(
+    title: bookModel.displayTitle,
+    author: bookModel.displayAuthor,
+    highlights: _highlights,
+    isArabic: context.isArabic,
+  );
+
+  Future<void> _shareHighlights() async {
+    if (_highlights.isEmpty) return;
+    await SharePlus.instance.share(ShareParams(text: _exportText));
+  }
+
+  Future<void> _copyHighlights() async {
+    if (_highlights.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: _exportText));
+    if (mounted) customSnackBar(context, context.strings.highlightsCopied);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
     final info = bookModel.volumeInfo;
     final description = info.description?.trim();
     final previewLink = info.previewLink;
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-          children: <Widget>[
-            Row(
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, settings) {
+        final theme = settings.readerTheme;
+        return Scaffold(
+          backgroundColor: theme.pageColor,
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: <Widget>[
-                IconButton(
-                  onPressed: () => GoRouter.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                ),
-                Text(
-                  strings.readerTitle,
-                  style: AppTextStyles.textStyle20(fontWeight: FontWeight.w800),
-                ),
-                const Spacer(),
-                BlocBuilder<SettingsCubit, SettingsState>(
-                  builder: (context, state) => Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      IconButton(
-                        onPressed: () => context
-                            .read<SettingsCubit>()
-                            .setReaderFontSize(state.readerFontSize - 1),
-                        icon: const Icon(Icons.text_decrease_rounded),
+                Row(
+                  children: <Widget>[
+                    IconButton(
+                      onPressed: () => GoRouter.of(context).pop(),
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        color: theme.textColor,
                       ),
-                      IconButton(
-                        onPressed: () => context
-                            .read<SettingsCubit>()
-                            .setReaderFontSize(state.readerFontSize + 1),
-                        icon: const Icon(Icons.text_increase_rounded),
+                    ),
+                    Text(
+                      strings.readerTitle,
+                      style: AppTextStyles.textStyle20(
+                        fontWeight: FontWeight.w800,
+                        color: theme.textColor,
                       ),
-                    ],
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: strings.readerSettings,
+                      onPressed: _showReaderSettings,
+                      icon: const RaffIconBadge(
+                        icon: Icons.tune_rounded,
+                        size: 38,
+                        iconSize: 20,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Center(
+                  child: BookCover(
+                    imageUrl: bookModel.thumbnailUrl,
+                    title: bookModel.displayTitle,
+                    width: 140,
+                    height: 205,
+                    radius: 14,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: BookCover(
-                imageUrl: bookModel.thumbnailUrl,
-                title: bookModel.displayTitle,
-                width: 140,
-                height: 205,
-                radius: 14,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              bookModel.displayTitle.isEmpty
-                  ? strings.untitled
-                  : bookModel.displayTitle,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.textStyle30(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              bookModel.displayAuthor.isEmpty
-                  ? strings.unknownAuthor
-                  : bookModel.displayAuthor,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.textStyle16(color: AppColors.muted),
-            ),
-            const SizedBox(height: 24),
-            BlocBuilder<FavoritesCubit, FavoritesState>(
-              builder: (context, state) {
-                final favorite = state.byId(bookModel.favoriteId);
-                final progress =
-                    favorite?.progressPage ??
-                    (state.continueBook?.id == bookModel.favoriteId
-                        ? state.continueBook!.progressPage
-                        : 0);
-                final total = info.pageCount;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      strings.progressLabel(progress, total),
-                      style: AppTextStyles.textStyle14(
-                        color: AppColors.muted,
-                        fontWeight: FontWeight.w700,
+                const SizedBox(height: 20),
+                Text(
+                  bookModel.displayTitle.isEmpty
+                      ? strings.untitled
+                      : bookModel.displayTitle,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.textStyle30(
+                    fontWeight: FontWeight.w800,
+                    color: theme.textColor,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  bookModel.displayAuthor.isEmpty
+                      ? strings.unknownAuthor
+                      : bookModel.displayAuthor,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.textStyle16(color: theme.mutedColor),
+                ),
+                const SizedBox(height: 24),
+                BlocBuilder<FavoritesCubit, FavoritesState>(
+                  builder: (context, state) {
+                    final favorite = state.byId(bookModel.favoriteId);
+                    final progress =
+                        favorite?.progressPage ??
+                        (state.continueBook?.id == bookModel.favoriteId
+                            ? state.continueBook!.progressPage
+                            : 0);
+                    final total = info.pageCount;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          strings.progressLabel(progress, total),
+                          style: AppTextStyles.textStyle14(
+                            color: theme.mutedColor,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (total != null && total > 0)
+                          Slider(
+                            value: progress.toDouble(),
+                            max: total.toDouble(),
+                            activeColor: AppColors.coral,
+                            onChanged: favorite == null
+                                ? null
+                                : (value) => context
+                                      .read<FavoritesCubit>()
+                                      .setProgress(favorite.id, value.round()),
+                          ),
+                        if (favorite == null) ...<Widget>[
+                          Text(
+                            strings.addToShelfToTrack,
+                            style: AppTextStyles.textStyle14(
+                              color: theme.mutedColor,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          FilledButton.icon(
+                            onPressed: () => context
+                                .read<FavoritesCubit>()
+                                .toggle(bookModel),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.coral,
+                              foregroundColor: AppColors.navy,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            icon: const Icon(Icons.favorite_border_rounded),
+                            label: Text(strings.addToShelf),
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        Text(
+                          strings.sessionMinutes(_sessionMinutes),
+                          style: AppTextStyles.textStyle14(
+                            color: theme.mutedColor,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          strings.readerPositionNote,
+                          style: AppTextStyles.textStyle14(
+                            color: theme.mutedColor,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: <Widget>[
+                            const RaffIconBadge(
+                              icon: Icons.bookmark_rounded,
+                              size: 34,
+                              iconSize: 18,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                strings.readerBookmarks,
+                                style: AppTextStyles.textStyle16(
+                                  fontWeight: FontWeight.w800,
+                                  color: theme.textColor,
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: favorite == null
+                                  ? null
+                                  : () => _toggleBookmark(progress),
+                              icon: Icon(
+                                _bookmarks.contains(progress)
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                color: AppColors.coral,
+                              ),
+                              label: Text(strings.addBookmark),
+                            ),
+                          ],
+                        ),
+                        if (_bookmarks.isEmpty)
+                          Text(
+                            strings.noBookmarks,
+                            style: AppTextStyles.textStyle14(
+                              color: theme.mutedColor,
+                            ),
+                          )
+                        else
+                          RaffChipRail<int>(
+                            selected: null,
+                            onSelected: (page) {
+                              if (page != null && favorite != null) {
+                                context.read<FavoritesCubit>().setProgress(
+                                  favorite.id,
+                                  page,
+                                );
+                              }
+                            },
+                            options: <RaffChipOption<int>>[
+                              for (final page in _bookmarks)
+                                RaffChipOption<int>(
+                                  value: page,
+                                  label: strings.bookmarkPage(page),
+                                  icon: Icons.bookmark_rounded,
+                                  onLongPress: () => _toggleBookmark(page),
+                                ),
+                            ],
+                          ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: <Widget>[
+                            const RaffIconBadge(
+                              icon: Icons.highlight_rounded,
+                              size: 34,
+                              iconSize: 18,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                strings.readerHighlights,
+                                style: AppTextStyles.textStyle16(
+                                  fontWeight: FontWeight.w800,
+                                  color: theme.textColor,
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () =>
+                                  _editHighlight(currentPage: progress),
+                              icon: const Icon(
+                                Icons.add_rounded,
+                                color: AppColors.coral,
+                              ),
+                              label: Text(strings.addHighlight),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        if (_highlights.isEmpty)
+                          Text(
+                            strings.noHighlights,
+                            style: AppTextStyles.textStyle14(
+                              color: theme.mutedColor,
+                            ),
+                          )
+                        else ...<Widget>[
+                          for (final highlight in _highlights)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: InkWell(
+                                onTap: () => _editHighlight(
+                                  existing: highlight,
+                                  currentPage: progress,
+                                ),
+                                borderRadius: BorderRadius.circular(16),
+                                child: Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: theme.cardColor,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border(
+                                      right: BorderSide(
+                                        color:
+                                            _highlightColors[highlight
+                                                .colorIndex],
+                                        width: 4,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        strings.bookmarkPage(highlight.page),
+                                        style: AppTextStyles.textStyle14(
+                                          color:
+                                              _highlightColors[highlight
+                                                  .colorIndex],
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      if (highlight.quote.isNotEmpty) ...[
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          '«${highlight.quote}»',
+                                          style: TextStyle(
+                                            fontSize: settings.readerFontSize,
+                                            height: settings.readerLineSpacing,
+                                            color: theme.textColor,
+                                          ),
+                                        ),
+                                      ],
+                                      if (highlight.note.isNotEmpty) ...[
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          '📝 ${highlight.note}',
+                                          style: AppTextStyles.textStyle14(
+                                            color: theme.mutedColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: _shareHighlights,
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.coral,
+                                    foregroundColor: AppColors.navy,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.ios_share_rounded),
+                                  label: Text(strings.exportHighlights),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: _copyHighlights,
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: theme.textColor,
+                                    side: BorderSide(color: theme.mutedColor),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.copy_rounded),
+                                  label: Text(strings.copyHighlights),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                if (_previewController != null && !_previewFailed) ...<Widget>[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: SizedBox(
+                      height: 520,
+                      child: Stack(
+                        children: <Widget>[
+                          WebViewWidget(controller: _previewController!),
+                          if (_previewLoading)
+                            ColoredBox(
+                              color: AppColors.navyCard,
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const CircularProgressIndicator(
+                                      color: AppColors.coral,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      strings.previewLoading,
+                                      style: AppTextStyles.textStyle14(
+                                        color: AppColors.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    if (total != null && total > 0)
-                      Slider(
-                        value: progress.toDouble(),
-                        max: total.toDouble(),
-                        activeColor: AppColors.coral,
-                        onChanged: favorite == null
-                            ? null
-                            : (value) => context
-                                  .read<FavoritesCubit>()
-                                  .setProgress(favorite.id, value.round()),
-                      ),
-                    if (favorite == null)
-                      Text(
-                        strings.addToShelf,
-                        style: AppTextStyles.textStyle14(
-                          color: AppColors.muted,
+                  ),
+                  const SizedBox(height: 12),
+                ] else
+                  Text(
+                    _previewFailed
+                        ? strings.previewFailed
+                        : strings.previewUnavailable,
+                    style: AppTextStyles.textStyle14(color: theme.mutedColor),
+                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    if (_previewFailed)
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => setState(_loadPreview),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text(strings.retryPreview),
                         ),
                       ),
-                    const SizedBox(height: 10),
-                    Text(
-                      strings.sessionMinutes(_sessionMinutes),
-                      style: AppTextStyles.textStyle14(color: AppColors.muted),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            strings.readerBookmarks,
-                            style: AppTextStyles.textStyle16(
+                    if (_previewFailed &&
+                        previewLink != null &&
+                        previewLink.isNotEmpty)
+                      const SizedBox(width: 10),
+                    if (previewLink != null && previewLink.isNotEmpty)
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => urlLauncher(context, previewLink),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.coral,
+                            foregroundColor: AppColors.navy,
+                            padding: const EdgeInsets.symmetric(vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          icon: const Icon(Icons.open_in_browser_rounded),
+                          label: Text(
+                            strings.openPreviewExternal,
+                            style: const TextStyle(
+                              fontSize: 15,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
-                        TextButton.icon(
-                          onPressed: favorite == null
-                              ? null
-                              : () => _toggleBookmark(progress),
-                          icon: Icon(
-                            _bookmarks.contains(progress)
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            color: AppColors.coral,
-                          ),
-                          label: Text(strings.addBookmark),
-                        ),
-                      ],
-                    ),
-                    if (_bookmarks.isEmpty)
-                      Text(
-                        strings.noBookmarks,
-                        style: AppTextStyles.textStyle14(
-                          color: AppColors.muted,
-                        ),
-                      )
-                    else
-                      RaffChipRail<int>(
-                        selected: null,
-                        onSelected: (page) {
-                          if (page != null && favorite != null) {
-                            context.read<FavoritesCubit>().setProgress(
-                              favorite.id,
-                              page,
-                            );
-                          }
-                        },
-                        options: <RaffChipOption<int>>[
-                          for (final page in _bookmarks)
-                            RaffChipOption<int>(
-                              value: page,
-                              label: strings.bookmarkPage(page),
-                              icon: Icons.bookmark_rounded,
-                              onLongPress: () => _toggleBookmark(page),
-                            ),
-                        ],
                       ),
                   ],
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            if (_previewController != null && !_previewFailed) ...<Widget>[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox(
-                  height: 520,
-                  child: Stack(
-                    children: <Widget>[
-                      WebViewWidget(controller: _previewController!),
-                      if (_previewLoading)
-                        ColoredBox(
-                          color: AppColors.navyCard,
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                const CircularProgressIndicator(
-                                  color: AppColors.coral,
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  strings.previewLoading,
-                                  style: AppTextStyles.textStyle14(
-                                    color: AppColors.muted,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  strings.readerHonestNote,
+                  style: AppTextStyles.textStyle14(color: theme.mutedColor),
+                ),
+                const SizedBox(height: 28),
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: theme.cardColor,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Text(
+                    (description == null || description.isEmpty)
+                        ? strings.noDescription
+                        : description,
+                    style: TextStyle(
+                      fontSize: settings.readerFontSize,
+                      height: settings.readerLineSpacing,
+                      color: theme.textColor,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ] else
-              Text(
-                _previewFailed
-                    ? strings.previewFailed
-                    : strings.previewUnavailable,
-                style: AppTextStyles.textStyle14(color: AppColors.muted),
-              ),
-            const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                if (_previewFailed)
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => setState(_loadPreview),
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: Text(strings.retryPreview),
-                    ),
-                  ),
-                if (_previewFailed &&
-                    previewLink != null &&
-                    previewLink.isNotEmpty)
-                  const SizedBox(width: 10),
-                if (previewLink != null && previewLink.isNotEmpty)
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => urlLauncher(context, previewLink),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.coral,
-                        foregroundColor: AppColors.navy,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: const Icon(Icons.open_in_browser_rounded),
-                      label: Text(
-                        strings.openPreviewExternal,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              strings.readerHonestNote,
-              style: AppTextStyles.textStyle14(color: AppColors.muted),
-            ),
-            const SizedBox(height: 28),
-            BlocBuilder<SettingsCubit, SettingsState>(
-              builder: (context, state) => Text(
-                (description == null || description.isEmpty)
-                    ? strings.noDescription
-                    : description,
-                style: TextStyle(fontSize: state.readerFontSize, height: 1.7),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

@@ -341,6 +341,56 @@ class AppStrings {
   String sessionMinutes(int minutes) =>
       _pick('جلسة القراءة: $minutes دقيقة', 'Reading session: $minutes min');
 
+  // Reader pro: settings, highlights & notes, export.
+  String get readerSettings => _pick('إعدادات القراءة', 'Reading settings');
+  String get readerThemeLabel => _pick('لون الصفحة', 'Page theme');
+  String get readerThemeNight => _pick('ليلي', 'Night');
+  String get readerThemeSepia => _pick('ورقي', 'Sepia');
+  String get readerThemeLight => _pick('فاتح', 'Light');
+  String get readerLineSpacingLabel => _pick('تباعد السطور', 'Line spacing');
+  String get spacingCompact => _pick('مضغوط', 'Compact');
+  String get spacingNormal => _pick('عادي', 'Normal');
+  String get spacingRelaxed => _pick('واسع', 'Relaxed');
+  String get readerSettingsNote => _pick(
+    'الإعدادات دي بتتطبق على نص رفّ (الوصف وعلاماتك وملاحظاتك). معاينة Google Books بتعرض صفحاتها بشكلها هي ومش بتتغير من هنا.',
+    'These settings style Raff\'s own text (description, your highlights and notes). The Google Books preview renders its pages its own way and cannot be re-styled from here.',
+  );
+  String get readerHighlights =>
+      _pick('علاماتي وملاحظاتي', 'My highlights & notes');
+  String get addHighlight => _pick('علّم واكتب ملاحظة', 'Highlight & note');
+  String get editHighlight => _pick('عدّل العلامة', 'Edit highlight');
+  String get highlightPageLabel => _pick('رقم الصفحة', 'Page number');
+  String get highlightQuoteLabel =>
+      _pick('الاقتباس (انسخه من الصفحة)', 'Quote (copy it from the page)');
+  String get highlightQuoteHint =>
+      _pick('الصق هنا الجملة اللي عجبتك…', 'Paste the line you loved here…');
+  String get highlightNoteLabel => _pick('ملاحظتك', 'Your note');
+  String get highlightNoteHint =>
+      _pick('إيه اللي خلّى الصفحة دي مهمة؟', 'What made this page matter?');
+  String get highlightColorLabel => _pick('لون العلامة', 'Highlight colour');
+  String get highlightInvalid => _pick(
+    'اكتب اقتباس أو ملاحظة على الأقل، وراجع رقم الصفحة.',
+    'Write a quote or a note at least, and check the page number.',
+  );
+  String get highlightSaved => _pick('اتحفظت ✅', 'Saved ✅');
+  String get deleteHighlight => _pick('احذف العلامة', 'Delete highlight');
+  String get noHighlights => _pick(
+    'لسه مفيش علامات على الكتاب ده. وانت بتقرأ، علّم الصفحة واكتب اللي لمسك فيها.',
+    'No highlights on this book yet. While reading, mark a page and write what touched you.',
+  );
+  String get exportHighlights => _pick('صدّر علاماتي', 'Export my highlights');
+  String get copyHighlights => _pick('انسخ العلامات', 'Copy highlights');
+  String get highlightsCopied =>
+      _pick('علاماتك اتنسخت ✅', 'Highlights copied ✅');
+  String get readerPositionNote => _pick(
+    'مكانك في القراءة بيتحفظ على جهازك، ولو مسجّل دخول بيتزامن مع علاماتك وملاحظاتك على أجهزتك.',
+    'Your reading position is saved on this device, and when signed in it syncs with your highlights and notes across your devices.',
+  );
+  String get addToShelfToTrack => _pick(
+    'حط الكتاب على رفّك عشان نحفظ مكانك وتقدمك.',
+    'Put the book on your shelf so we can save your place and progress.',
+  );
+
   // Remote Config gates (maintenance / force update).
   String get maintenanceTitle =>
       _pick('الرفّ بيترتّب دلوقتي', 'The shelf is being tidied up');

@@ -83,7 +83,7 @@ void main() {
       expect(requestAttempted, isFalse);
     });
 
-    test('HomeRepoImpl surfaces clear MissingApiKeyException message when key is empty', () async {
+    test('HomeRepoImpl surfaces friendly message when key is empty', () async {
       final dio = Dio();
       final repo = HomeRepoImpl(ApiService(dio, apiKey: ''));
 
@@ -91,8 +91,9 @@ void main() {
 
       result.fold((failure) {
         expect(failure, isA<ServerFailure>());
-        expect(failure.message, contains('GOOGLE_BOOKS_API_KEY'));
-        expect(failure.message, contains('--dart-define'));
+        expect(failure.message, 'Books are unavailable right now.');
+        expect(failure.message, isNot(contains('GOOGLE_BOOKS_API_KEY')));
+        expect(failure.message, isNot(contains('--dart-define')));
       }, (_) => fail('Expected Left failure when API key is missing'));
     });
   });

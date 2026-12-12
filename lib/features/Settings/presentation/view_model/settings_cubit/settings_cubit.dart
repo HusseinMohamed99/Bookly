@@ -1,15 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:raff/features/Reader/data/reader_theme.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Preferences cubit: synchronous initial state from pre-initialised
-/// storage (no theme flash), optimistic updates persisted immediately.
+/// storage, optimistic updates persisted immediately. Dark-only app.
 class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._preferences) : super(_load(_preferences));
 
-  static const String themeKey = 'raff_theme_mode';
   static const String readerFontKey = 'raff_reader_font_size';
   static const String readerLineSpacingKey = 'raff_reader_line_spacing';
   static const String readerThemeKey = 'raff_reader_theme';
@@ -21,13 +19,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   final SharedPreferences _preferences;
 
   static SettingsState _load(SharedPreferences preferences) {
-    final theme = preferences.getString(themeKey);
+    // Any legacy 'raff_theme_mode' value is ignored: Raff is dark-only.
     return SettingsState(
-      themeMode: theme == 'light'
-          ? ThemeMode.light
-          : theme == 'system'
-          ? ThemeMode.system
-          : ThemeMode.dark,
       readerFontSize: preferences.getDouble(readerFontKey) ?? 18,
       readerLineSpacing: ReaderLineSpacing.clamp(
         preferences.getDouble(readerLineSpacingKey) ?? ReaderLineSpacing.normal,
@@ -38,11 +31,6 @@ class SettingsCubit extends Cubit<SettingsState> {
       reminderHour: preferences.getInt(reminderHourKey) ?? 20,
       reminderMinute: preferences.getInt(reminderMinuteKey) ?? 0,
     );
-  }
-
-  Future<void> setThemeMode(ThemeMode mode) async {
-    emit(state.copyWith(themeMode: mode));
-    await _preferences.setString(themeKey, mode.name);
   }
 
   Future<void> setReaderFontSize(double size) async {

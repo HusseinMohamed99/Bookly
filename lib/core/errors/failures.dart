@@ -26,7 +26,7 @@ class ServerFailure extends Failure {
         return ServerFailure('Transform Timeout');
 
       case DioExceptionType.badCertificate:
-        return ServerFailure("Bad Certificate");
+        return ServerFailure('Books are unavailable right now.');
 
       case DioExceptionType.badResponse:
         return ServerFailure.fromResponse(
@@ -34,39 +34,33 @@ class ServerFailure extends Failure {
           dioException.response?.data,
         );
       case DioExceptionType.cancel:
-        return ServerFailure("Request to API server was cancelled");
+        return ServerFailure('Books are unavailable right now.');
 
       case DioExceptionType.connectionError:
-        return ServerFailure(
-          "Connection to API server failed due to internet connection",
-        );
+        return ServerFailure('No internet connection');
 
       case DioExceptionType.unknown:
         if (dioException.message?.contains('SocketException') ?? false) {
           return ServerFailure("No internet connection");
         }
-        return ServerFailure("Unexpected Error, Please try again!");
+        return ServerFailure('Books are unavailable right now.');
     }
   }
   factory ServerFailure.fromResponse(int? statusCode, dynamic response) {
     if (statusCode == 400 || statusCode == 401 || statusCode == 403) {
-      if (response is Map<String, dynamic> &&
-          response['error'] is Map<String, dynamic> &&
-          response['error']['message'] is String) {
-        return ServerFailure(response['error']['message'] as String);
-      }
-      return ServerFailure('Something went wrong, Please try later!');
+      // Never surface the raw server/developer message to users.
+      return ServerFailure('Books are unavailable right now.');
     } else if (statusCode == 404) {
-      return ServerFailure('Your request not found, Please try later!');
+      return ServerFailure('Books are unavailable right now.');
     } else if (statusCode == 429) {
       return ServerFailure(
         'Daily book quota reached. Please try again later.',
         isQuota: true,
       );
     } else if (statusCode == 500) {
-      return ServerFailure('Internal Server Error, Please try later!');
+      return ServerFailure('Books are unavailable right now.');
     } else {
-      return ServerFailure('Something went wrong, Please try later!');
+      return ServerFailure('Books are unavailable right now.');
     }
   }
 }

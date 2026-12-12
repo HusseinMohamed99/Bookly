@@ -1,12 +1,10 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
 import 'package:raff/features/Reader/data/reader_theme.dart';
 
 /// Owner preferences. Defaults preserve the shipped experience: Night
 /// Shelf dark, 18pt reader text, any results language, reminder off.
 class SettingsState extends Equatable {
   const SettingsState({
-    this.themeMode = ThemeMode.dark,
     this.readerFontSize = 18,
     this.readerLineSpacing = ReaderLineSpacing.normal,
     this.readerTheme = ReaderTheme.night,
@@ -16,13 +14,12 @@ class SettingsState extends Equatable {
     this.reminderMinute = 0,
   });
 
-  final ThemeMode themeMode;
   final double readerFontSize;
 
   /// Reader text line height multiplier (see [ReaderLineSpacing]).
   final double readerLineSpacing;
 
-  /// Reader page theme, independent of the app [themeMode].
+  /// Reader page theme (night/sepia/light); the app itself is dark-only.
   final ReaderTheme readerTheme;
 
   /// `ar`/`en` langRestrict for shelves+search, null = any.
@@ -32,7 +29,6 @@ class SettingsState extends Equatable {
   final int reminderMinute;
 
   SettingsState copyWith({
-    ThemeMode? themeMode,
     double? readerFontSize,
     double? readerLineSpacing,
     ReaderTheme? readerTheme,
@@ -42,7 +38,6 @@ class SettingsState extends Equatable {
     int? reminderHour,
     int? reminderMinute,
   }) => SettingsState(
-    themeMode: themeMode ?? this.themeMode,
     readerFontSize: readerFontSize ?? this.readerFontSize,
     readerLineSpacing: readerLineSpacing ?? this.readerLineSpacing,
     readerTheme: readerTheme ?? this.readerTheme,
@@ -56,7 +51,6 @@ class SettingsState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-    themeMode,
     readerFontSize,
     readerLineSpacing,
     readerTheme,

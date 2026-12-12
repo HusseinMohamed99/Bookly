@@ -7,7 +7,6 @@ import 'package:raff/core/services/remote_config_snapshot.dart';
 import 'package:raff/core/services/sentry_service.dart';
 import 'package:raff/core/services/service_locator.dart';
 import 'package:raff/core/widgets/app_gate.dart';
-import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/theme/app_theme.dart';
 import 'package:raff/features/Discovery/presentation/view_model/discovery_cubit/discovery_cubit.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_cubit.dart';
@@ -77,12 +76,7 @@ class MyApp extends StatelessWidget {
       child: BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) {
           return BlocBuilder<SettingsCubit, SettingsState>(
-            builder: (context, settings) {
-              AppTextStyles.lightMode =
-                  settings.themeMode == ThemeMode.light ||
-                  (settings.themeMode == ThemeMode.system &&
-                      MediaQuery.platformBrightnessOf(context) ==
-                          Brightness.light);
+            builder: (context, _) {
               return MaterialApp.router(
                 routerConfig: AppRouter.router,
                 debugShowCheckedModeBanner: false,
@@ -94,9 +88,10 @@ class MyApp extends StatelessWidget {
                   GlobalWidgetsLocalizations.delegate,
                   GlobalCupertinoLocalizations.delegate,
                 ],
-                theme: AppTheme.light,
+                // Dark only: Night Shelf is the app's identity.
+                theme: AppTheme.dark,
                 darkTheme: AppTheme.dark,
-                themeMode: settings.themeMode,
+                themeMode: ThemeMode.dark,
                 builder: (context, child) {
                   final service = firebaseService;
                   final app = child ?? const SizedBox.shrink();

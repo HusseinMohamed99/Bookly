@@ -184,7 +184,7 @@ void main() {
         );
         res2.fold(
           (failure) =>
-              expect(failure.message, 'Unexpected Error, Please try again!'),
+              expect(failure.message, 'Books are unavailable right now.'),
           (_) => fail('Expected Left failure'),
         );
       },

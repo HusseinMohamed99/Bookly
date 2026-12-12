@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raff/features/Discovery/presentation/view_model/discovery_cubit/discovery_cubit.dart';
 import 'package:raff/features/Discovery/presentation/view_model/discovery_cubit/discovery_state.dart';
@@ -11,11 +10,10 @@ import 'fake_home_repo.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('settings persist theme, font, language, reminder', () async {
+  test('settings persist font, language, reminder (dark-only app)', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
     final cubit = SettingsCubit(prefs);
-    await cubit.setThemeMode(ThemeMode.light);
     await cubit.setReaderFontSize(99);
     await cubit.setResultsLanguage('ar');
     await cubit.setReminder(enabled: true, hour: 21, minute: 30);
@@ -23,7 +21,6 @@ void main() {
     final restored = SettingsCubit(prefs);
     addTearDown(cubit.close);
     addTearDown(restored.close);
-    expect(restored.state.themeMode, ThemeMode.light);
     expect(restored.state.readerFontSize, 28);
     expect(restored.state.resultsLanguage, 'ar');
     expect(restored.state.reminderEnabled, isTrue);

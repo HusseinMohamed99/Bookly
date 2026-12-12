@@ -31,7 +31,7 @@ void main() {
       );
     });
 
-    test('preserves existing 400, 404, and 500 mappings', () {
+    test('400, 404, 500 map to friendly message, raw server text hidden', () {
       final badRequestWithMessage = ServerFailure.fromResponse(
         400,
         <String, dynamic>{
@@ -42,13 +42,13 @@ void main() {
       final notFound = ServerFailure.fromResponse(404, null);
       final serverError = ServerFailure.fromResponse(500, null);
 
-      expect(badRequestWithMessage.message, 'Invalid parameter');
+      expect(badRequestWithMessage.message, 'Books are unavailable right now.');
       expect(
         badRequestFallback.message,
-        'Something went wrong, Please try later!',
+        'Books are unavailable right now.',
       );
-      expect(notFound.message, 'Your request not found, Please try later!');
-      expect(serverError.message, 'Internal Server Error, Please try later!');
+      expect(notFound.message, 'Books are unavailable right now.');
+      expect(serverError.message, 'Books are unavailable right now.');
     });
   });
 }

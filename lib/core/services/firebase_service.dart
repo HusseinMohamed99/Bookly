@@ -10,11 +10,8 @@ import 'package:raff/core/services/remote_config_snapshot.dart';
 ///
 /// Offline-first contract: initialization/fetching failing for any reason
 /// (offline, bad config, timeout) keeps the app running on
-/// [RemoteConfigSnapshot.defaults] and nothing here throws. Android uses
-/// the committed `google-services.json` (native config, via the
-/// google-services Gradle plugin); explicit `--dart-define` options from
-/// [AppConfig] take precedence when supplied (e.g. iOS, which has no
-/// committed plist yet).
+/// [RemoteConfigSnapshot.defaults] and nothing here throws. Android and iOS use native
+/// configuration unless [AppConfig] supplies explicit Firebase options.
 class FirebaseService {
   FirebaseService({bool? configuredOverride})
     : _isConfigured = configuredOverride ?? AppConfig.isFirebaseConfigured;
@@ -51,9 +48,7 @@ class FirebaseService {
           ),
         );
       } else {
-        // Native config (Android google-services.json). Throws when no
-        // native config exists (e.g. iOS without plist) — caught below,
-        // app continues without Firebase.
+        // Read google-services.json on Android or GoogleService-Info.plist on iOS.
         await Firebase.initializeApp();
       }
 
@@ -81,6 +76,9 @@ class FirebaseService {
       }
 
       _initialized = true;
+      if (kDebugMode) {
+        debugPrint('FirebaseService: initialized');
+      }
       return true;
     } catch (error) {
       if (kDebugMode) {

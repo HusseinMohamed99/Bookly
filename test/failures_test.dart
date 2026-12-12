@@ -43,10 +43,7 @@ void main() {
       final serverError = ServerFailure.fromResponse(500, null);
 
       expect(badRequestWithMessage.message, 'Books are unavailable right now.');
-      expect(
-        badRequestFallback.message,
-        'Books are unavailable right now.',
-      );
+      expect(badRequestFallback.message, 'Books are unavailable right now.');
       expect(notFound.message, 'Books are unavailable right now.');
       expect(serverError.message, 'Books are unavailable right now.');
     });

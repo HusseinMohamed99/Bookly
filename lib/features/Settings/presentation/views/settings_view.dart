@@ -622,7 +622,7 @@ class _RowHeader extends StatelessWidget {
             style: AppTextStyles.textStyle16(fontWeight: FontWeight.w700),
           ),
         ),
-        ?trailing,
+        if (trailing != null) trailing!,
       ],
     );
   }

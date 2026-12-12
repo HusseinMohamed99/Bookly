@@ -33,8 +33,16 @@ class SearchCubit extends Cubit<SearchState> {
   String _lastQuery = '';
   BookPage? _page;
 
+  /// Arabic UI defaults to Arabic results (honest toggle in filter sheet
+  /// to any language); a saved results language wins.
+  SearchFilters get defaultFilters => SearchFilters(
+    language:
+        _preferences.getString('raff_results_language') ??
+        (_preferences.getString('raff_locale') != 'en' ? 'ar' : null),
+  );
+
   /// Current advanced filters; changing them re-runs the last query once.
-  SearchFilters filters = const SearchFilters();
+  late SearchFilters filters = defaultFilters;
 
   Future<void> applyFilters(SearchFilters next) async {
     if (next == filters) {

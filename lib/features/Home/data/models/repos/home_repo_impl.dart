@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:raff/core/caching/app_cache_store.dart';
 import 'package:raff/core/errors/failures.dart';
 import 'package:raff/core/services/api_service.dart';
+import 'package:raff/core/utils/arabic_books.dart';
 import 'package:raff/core/utils/book_categories.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/features/Home/data/models/book_page.dart';
@@ -32,7 +33,9 @@ class HomeRepoImpl implements HomeRepo {
       startIndex: startIndex,
       language: language,
     ),
-    cacheKey: 'featured_${category ?? defaultCategoryQuery}',
+    cacheKey:
+        'featured_${category ?? defaultCategoryQuery}_${language ?? 'any'}',
+    preferArabic: language == 'ar',
     startIndex: startIndex,
   );
 
@@ -48,7 +51,8 @@ class HomeRepoImpl implements HomeRepo {
       startIndex: startIndex,
       language: language,
     ),
-    cacheKey: 'newest_${category ?? defaultCategoryQuery}',
+    cacheKey: 'newest_${category ?? defaultCategoryQuery}_${language ?? 'any'}',
+    preferArabic: language == 'ar',
     startIndex: startIndex,
   );
 
@@ -57,9 +61,15 @@ class HomeRepoImpl implements HomeRepo {
     required String category,
     String? excludeId,
   }) async {
+    final arabic = containsArabicScript(category);
     final result = await _fetchBooks(
-      _subjectEndpoint(category, orderBy: 'relevance'),
-      cacheKey: 'similar_$category',
+      _subjectEndpoint(
+        category,
+        orderBy: 'relevance',
+        language: arabic ? 'ar' : null,
+      ),
+      cacheKey: 'similar_${category}_${arabic ? 'ar' : 'any'}',
+      preferArabic: arabic,
     );
     return result.map(
       (page) => page.copyWith(
@@ -105,6 +115,7 @@ class HomeRepoImpl implements HomeRepo {
           'search_${filters.field.name}_${filters.language ?? 'any'}_'
           '${filters.sort.name}_${query.trim().toLowerCase()}',
       startIndex: startIndex,
+      preferArabic: filters.language == 'ar',
     );
     // Year window filters the real returned page (no API parameter exists).
     return result.map(
@@ -134,8 +145,11 @@ class HomeRepoImpl implements HomeRepo {
     final subject = (category == null || category.trim().isEmpty)
         ? defaultCategoryQuery
         : category.trim();
-    final encodedSubject = Uri.encodeQueryComponent(subject);
-    return 'volumes?q=subject:$encodedSubject&filter=free-ebooks'
+    final isArabicQuery = containsArabicScript(subject);
+    final encodedQuery = isArabicQuery
+        ? Uri.encodeQueryComponent(subject)
+        : 'subject:${Uri.encodeQueryComponent(subject)}';
+    return 'volumes?q=$encodedQuery&filter=free-ebooks'
         '&maxResults=$pageSize&orderBy=$orderBy'
         '${language == null ? '' : '&langRestrict=$language'}'
         '${startIndex > 0 ? '&startIndex=$startIndex' : ''}';
@@ -145,6 +159,7 @@ class HomeRepoImpl implements HomeRepo {
     String endPoint, {
     required String cacheKey,
     int startIndex = 0,
+    bool preferArabic = false,
   }) async {
     try {
       final Map<String, dynamic> data = await apiService.get(
@@ -163,7 +178,7 @@ class HomeRepoImpl implements HomeRepo {
       }
       final totalItems = data['totalItems'] as int? ?? books.length;
       final page = BookPage(
-        books: books,
+        books: preferArabic ? preferArabicBooks(books) : books,
         totalItems: totalItems,
         startIndex: startIndex,
       );

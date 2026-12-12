@@ -22,9 +22,18 @@ class NewestBookCubit extends Cubit<NewestBookState> {
 
   final Map<String, BookPage> _cache = <String, BookPage>{};
 
-  String currentCategory = defaultCategoryQuery;
+  late String currentCategory = _isArabicUi
+      ? defaultArabicCategoryQuery
+      : defaultCategoryQuery;
 
-  String? get _language => _preferences?.getString('raff_results_language');
+  bool get _isArabicUi => _preferences?.getString('raff_locale') != 'en';
+
+  /// Category language wins; then saved results language; Arabic UI
+  /// defaults to Arabic results, English UI stays unrestricted.
+  String? get _language =>
+      categoryByQuery(currentCategory)?.language ??
+      _preferences?.getString('raff_results_language') ??
+      (_isArabicUi ? 'ar' : null);
 
   Future<void> getNewestBooks({
     String? category,

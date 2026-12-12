@@ -5,7 +5,10 @@ import 'package:raff/core/caching/app_cache_store.dart';
 import 'package:raff/core/extensions/context_extensions.dart';
 import 'package:raff/core/localization/locale_cubit.dart';
 import 'package:raff/core/services/app_config.dart';
+import 'package:raff/core/services/quote_service.dart';
 import 'package:raff/core/services/reminder_service.dart';
+import 'package:raff/core/services/widget_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:raff/core/utils/constants.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/core/services/service_locator.dart';
@@ -184,6 +187,45 @@ class SettingsView extends StatelessWidget {
                   icon: const Icon(Icons.language_rounded),
                   label: Text(strings.languageToggleLabel),
                 ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => _toggleQuote(context),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.amber,
+                    side: const BorderSide(color: AppColors.wood),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(Icons.format_quote_rounded),
+                  label: Text(strings.quoteEnable),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final fav = context.read<FavoritesCubit>().state;
+                    await WidgetService.update(
+                      currentBook: fav.continueBook?.title ?? strings.appTitle,
+                      finishedThisYear: fav.finishedThisYear,
+                      yearlyGoal: fav.yearlyGoal,
+                      arabic: strings.isArabic,
+                    );
+                    if (context.mounted) {
+                      customSnackBar(context, strings.widgetUpdate);
+                    }
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.amber,
+                    side: const BorderSide(color: AppColors.wood),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(Icons.widgets_rounded),
+                  label: Text(strings.widgetUpdate),
+                ),
                 const SizedBox(height: 32),
                 const AccountSyncSection(),
                 const SizedBox(height: 32),
@@ -290,6 +332,35 @@ class SettingsView extends StatelessWidget {
       return strings.reminderContinueBody(continueBook.title);
     }
     return strings.reminderBody;
+  }
+
+  Future<void> _toggleQuote(BuildContext context) async {
+    final strings = context.strings;
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool('quote_daily') ?? false;
+    final service = ReminderService();
+    if (enabled) {
+      await service.cancelQuote();
+      await prefs.setBool('quote_daily', false);
+    } else {
+      final granted = await service.requestPermission();
+      if (!granted) return;
+      final quote = quoteForDay(DateTime.now(), arabic: strings.isArabic);
+      await service.scheduleDaily(
+        hour: 9,
+        minute: 0,
+        title: strings.quoteOfDay,
+        body: '${quote.text} — ${quote.author}',
+        id: ReminderService.quoteId,
+      );
+      await prefs.setBool('quote_daily', true);
+    }
+    if (context.mounted) {
+      customSnackBar(
+        context,
+        enabled ? strings.quoteDisable : strings.quoteEnable,
+      );
+    }
   }
 
   Future<void> _toggleReminder(

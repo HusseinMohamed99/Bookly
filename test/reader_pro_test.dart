@@ -28,39 +28,38 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('reader settings persistence', () {
-    test('theme and line spacing persist and restore', () async {
+    test('font size and line spacing persist and restore', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final prefs = await SharedPreferences.getInstance();
       final cubit = SettingsCubit(prefs);
       addTearDown(cubit.close);
-      expect(cubit.state.readerTheme, ReaderTheme.night);
       expect(cubit.state.readerLineSpacing, ReaderLineSpacing.normal);
 
-      await cubit.setReaderTheme(ReaderTheme.sepia);
       await cubit.setReaderLineSpacing(ReaderLineSpacing.relaxed);
       await cubit.setReaderFontSize(21);
 
       final restored = SettingsCubit(prefs);
       addTearDown(restored.close);
-      expect(restored.state.readerTheme, ReaderTheme.sepia);
       expect(restored.state.readerLineSpacing, ReaderLineSpacing.relaxed);
       expect(restored.state.readerFontSize, 21);
     });
 
-    test('line spacing clamps and unknown theme falls back to night', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        SettingsCubit.readerLineSpacingKey: 99.0,
-        SettingsCubit.readerThemeKey: 'neon',
-      });
-      final prefs = await SharedPreferences.getInstance();
-      final cubit = SettingsCubit(prefs);
-      addTearDown(cubit.close);
-      expect(cubit.state.readerLineSpacing, 2.4);
-      expect(cubit.state.readerTheme, ReaderTheme.night);
+    test(
+      'line spacing clamps and legacy reader theme pref is ignored',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          SettingsCubit.readerLineSpacingKey: 99.0,
+          'raff_reader_theme': 'light',
+        });
+        final prefs = await SharedPreferences.getInstance();
+        final cubit = SettingsCubit(prefs);
+        addTearDown(cubit.close);
+        expect(cubit.state.readerLineSpacing, 2.4);
 
-      await cubit.setReaderLineSpacing(0.5);
-      expect(cubit.state.readerLineSpacing, 1.2);
-    });
+        await cubit.setReaderLineSpacing(0.5);
+        expect(cubit.state.readerLineSpacing, 1.2);
+      },
+    );
   });
 
   group('PageHighlight model', () {

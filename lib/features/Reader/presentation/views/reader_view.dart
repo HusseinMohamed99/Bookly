@@ -25,7 +25,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 /// In-app reader: the Google Books preview embedded via WebView (package
 /// approved by the owner by name, 2026-12-09), progress tracking, reading
-/// settings (font size, line spacing, night/sepia/light page themes),
+/// settings (font size and line spacing; the page is always night),
 /// per-page highlights + notes with export, and bookmarks. Preview
 /// availability is publisher-set; when there is no preview link, or the
 /// embed fails to load, the UI says so honestly and offers the browser
@@ -254,32 +254,6 @@ class _ReaderViewState extends State<ReaderView> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  RaffChipRail<ReaderTheme>(
-                    caption: strings.readerThemeLabel,
-                    captionIcon: Icons.palette_rounded,
-                    selected: state.readerTheme,
-                    onSelected: (theme) {
-                      if (theme != null) cubit.setReaderTheme(theme);
-                    },
-                    options: <RaffChipOption<ReaderTheme>>[
-                      RaffChipOption<ReaderTheme>(
-                        value: ReaderTheme.night,
-                        label: strings.readerThemeNight,
-                        icon: Icons.nightlight_round,
-                      ),
-                      RaffChipOption<ReaderTheme>(
-                        value: ReaderTheme.sepia,
-                        label: strings.readerThemeSepia,
-                        icon: Icons.menu_book_rounded,
-                      ),
-                      RaffChipOption<ReaderTheme>(
-                        value: ReaderTheme.light,
-                        label: strings.readerThemeLight,
-                        icon: Icons.wb_sunny_rounded,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
                   Text(
                     strings.readerSettingsNote,
                     style: AppTextStyles.textStyle14(color: AppColors.muted),
@@ -475,9 +449,8 @@ class _ReaderViewState extends State<ReaderView> {
     final previewLink = info.previewLink;
     return BlocBuilder<SettingsCubit, SettingsState>(
       builder: (context, settings) {
-        final theme = settings.readerTheme;
         return Scaffold(
-          backgroundColor: theme.pageColor,
+          backgroundColor: ReaderNightTheme.pageColor,
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -488,14 +461,14 @@ class _ReaderViewState extends State<ReaderView> {
                       onPressed: () => GoRouter.of(context).pop(),
                       icon: Icon(
                         Icons.arrow_back_rounded,
-                        color: theme.textColor,
+                        color: ReaderNightTheme.textColor,
                       ),
                     ),
                     Text(
                       strings.readerTitle,
                       style: AppTextStyles.textStyle20(
                         fontWeight: FontWeight.w800,
-                        color: theme.textColor,
+                        color: ReaderNightTheme.textColor,
                       ),
                     ),
                     const Spacer(),
@@ -528,7 +501,7 @@ class _ReaderViewState extends State<ReaderView> {
                   textAlign: TextAlign.center,
                   style: AppTextStyles.textStyle30(
                     fontWeight: FontWeight.w800,
-                    color: theme.textColor,
+                    color: ReaderNightTheme.textColor,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -537,7 +510,9 @@ class _ReaderViewState extends State<ReaderView> {
                       ? strings.unknownAuthor
                       : bookModel.displayAuthor,
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.textStyle16(color: theme.mutedColor),
+                  style: AppTextStyles.textStyle16(
+                    color: ReaderNightTheme.mutedColor,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 BlocBuilder<FavoritesCubit, FavoritesState>(
@@ -555,7 +530,7 @@ class _ReaderViewState extends State<ReaderView> {
                         Text(
                           strings.progressLabel(progress, total),
                           style: AppTextStyles.textStyle14(
-                            color: theme.mutedColor,
+                            color: ReaderNightTheme.mutedColor,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -574,7 +549,7 @@ class _ReaderViewState extends State<ReaderView> {
                           Text(
                             strings.addToShelfToTrack,
                             style: AppTextStyles.textStyle14(
-                              color: theme.mutedColor,
+                              color: ReaderNightTheme.mutedColor,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -597,14 +572,14 @@ class _ReaderViewState extends State<ReaderView> {
                         Text(
                           strings.sessionMinutes(_sessionMinutes),
                           style: AppTextStyles.textStyle14(
-                            color: theme.mutedColor,
+                            color: ReaderNightTheme.mutedColor,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           strings.readerPositionNote,
                           style: AppTextStyles.textStyle14(
-                            color: theme.mutedColor,
+                            color: ReaderNightTheme.mutedColor,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -621,7 +596,7 @@ class _ReaderViewState extends State<ReaderView> {
                                 strings.readerBookmarks,
                                 style: AppTextStyles.textStyle16(
                                   fontWeight: FontWeight.w800,
-                                  color: theme.textColor,
+                                  color: ReaderNightTheme.textColor,
                                 ),
                               ),
                             ),
@@ -643,7 +618,7 @@ class _ReaderViewState extends State<ReaderView> {
                           Text(
                             strings.noBookmarks,
                             style: AppTextStyles.textStyle14(
-                              color: theme.mutedColor,
+                              color: ReaderNightTheme.mutedColor,
                             ),
                           )
                         else
@@ -681,7 +656,7 @@ class _ReaderViewState extends State<ReaderView> {
                                 strings.readerHighlights,
                                 style: AppTextStyles.textStyle16(
                                   fontWeight: FontWeight.w800,
-                                  color: theme.textColor,
+                                  color: ReaderNightTheme.textColor,
                                 ),
                               ),
                             ),
@@ -701,7 +676,7 @@ class _ReaderViewState extends State<ReaderView> {
                           Text(
                             strings.noHighlights,
                             style: AppTextStyles.textStyle14(
-                              color: theme.mutedColor,
+                              color: ReaderNightTheme.mutedColor,
                             ),
                           )
                         else ...<Widget>[
@@ -717,7 +692,7 @@ class _ReaderViewState extends State<ReaderView> {
                                 child: Container(
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
-                                    color: theme.cardColor,
+                                    color: ReaderNightTheme.cardColor,
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border(
                                       right: BorderSide(
@@ -748,7 +723,7 @@ class _ReaderViewState extends State<ReaderView> {
                                           style: TextStyle(
                                             fontSize: settings.readerFontSize,
                                             height: settings.readerLineSpacing,
-                                            color: theme.textColor,
+                                            color: ReaderNightTheme.textColor,
                                           ),
                                         ),
                                       ],
@@ -757,7 +732,7 @@ class _ReaderViewState extends State<ReaderView> {
                                         Text(
                                           '📝 ${highlight.note}',
                                           style: AppTextStyles.textStyle14(
-                                            color: theme.mutedColor,
+                                            color: ReaderNightTheme.mutedColor,
                                           ),
                                         ),
                                       ],
@@ -790,8 +765,10 @@ class _ReaderViewState extends State<ReaderView> {
                                 child: OutlinedButton.icon(
                                   onPressed: _copyHighlights,
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: theme.textColor,
-                                    side: BorderSide(color: theme.mutedColor),
+                                    foregroundColor: ReaderNightTheme.textColor,
+                                    side: BorderSide(
+                                      color: ReaderNightTheme.mutedColor,
+                                    ),
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 12,
                                     ),
@@ -850,7 +827,9 @@ class _ReaderViewState extends State<ReaderView> {
                     _previewFailed
                         ? strings.previewFailed
                         : strings.previewUnavailable,
-                    style: AppTextStyles.textStyle14(color: theme.mutedColor),
+                    style: AppTextStyles.textStyle14(
+                      color: ReaderNightTheme.mutedColor,
+                    ),
                   ),
                 const SizedBox(height: 12),
                 Row(
@@ -894,13 +873,15 @@ class _ReaderViewState extends State<ReaderView> {
                 const SizedBox(height: 12),
                 Text(
                   strings.readerHonestNote,
-                  style: AppTextStyles.textStyle14(color: theme.mutedColor),
+                  style: AppTextStyles.textStyle14(
+                    color: ReaderNightTheme.mutedColor,
+                  ),
                 ),
                 const SizedBox(height: 28),
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: theme.cardColor,
+                    color: ReaderNightTheme.cardColor,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Text(
@@ -910,7 +891,7 @@ class _ReaderViewState extends State<ReaderView> {
                     style: TextStyle(
                       fontSize: settings.readerFontSize,
                       height: settings.readerLineSpacing,
-                      color: theme.textColor,
+                      color: ReaderNightTheme.textColor,
                     ),
                   ),
                 ),

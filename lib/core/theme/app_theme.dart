@@ -2,7 +2,7 @@ import 'package:raff/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Night Shelf (رفّ الليل) theme — dark only, by owner decision.
-/// The reader page keeps its own night/sepia/light reading themes.
+/// The reader page is night too: dark-only everywhere.
 abstract class AppTheme {
   static ThemeData get dark {
     // Alexandria/Amiri are deferred binary assets; the platform default

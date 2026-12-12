@@ -10,7 +10,6 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   static const String readerFontKey = 'raff_reader_font_size';
   static const String readerLineSpacingKey = 'raff_reader_line_spacing';
-  static const String readerThemeKey = 'raff_reader_theme';
   static const String resultsLanguageKey = 'raff_results_language';
   static const String reminderEnabledKey = 'raff_reminder_enabled';
   static const String reminderHourKey = 'raff_reminder_hour';
@@ -19,13 +18,13 @@ class SettingsCubit extends Cubit<SettingsState> {
   final SharedPreferences _preferences;
 
   static SettingsState _load(SharedPreferences preferences) {
-    // Any legacy 'raff_theme_mode' value is ignored: Raff is dark-only.
+    // Legacy 'raff_theme_mode'/'raff_reader_theme' values are ignored:
+    // Raff, reader included, is dark-only.
     return SettingsState(
       readerFontSize: preferences.getDouble(readerFontKey) ?? 18,
       readerLineSpacing: ReaderLineSpacing.clamp(
         preferences.getDouble(readerLineSpacingKey) ?? ReaderLineSpacing.normal,
       ),
-      readerTheme: ReaderTheme.fromName(preferences.getString(readerThemeKey)),
       resultsLanguage: preferences.getString(resultsLanguageKey),
       reminderEnabled: preferences.getBool(reminderEnabledKey) ?? false,
       reminderHour: preferences.getInt(reminderHourKey) ?? 20,
@@ -43,11 +42,6 @@ class SettingsCubit extends Cubit<SettingsState> {
     final value = ReaderLineSpacing.clamp(spacing);
     emit(state.copyWith(readerLineSpacing: value));
     await _preferences.setDouble(readerLineSpacingKey, value);
-  }
-
-  Future<void> setReaderTheme(ReaderTheme theme) async {
-    emit(state.copyWith(readerTheme: theme));
-    await _preferences.setString(readerThemeKey, theme.name);
   }
 
   Future<void> setResultsLanguage(String? language) async {

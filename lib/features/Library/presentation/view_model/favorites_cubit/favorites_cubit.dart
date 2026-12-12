@@ -117,6 +117,17 @@ class FavoritesCubit extends Cubit<FavoritesState> {
 
   bool isFavorite(BookModel book) => state.isFavorite(book.favoriteId);
 
+  /// Adds imported books (e.g. Goodreads) skipping ids already shelved.
+  /// Returns how many were actually added.
+  Future<int> importBooks(List<FavoriteBook> imported) async {
+    final existing = state.books.map((b) => b.id).toSet();
+    final fresh = imported.where((b) => !existing.contains(b.id)).toList();
+    if (fresh.isNotEmpty) {
+      await _saveBooks(<FavoriteBook>[...fresh, ...state.books]);
+    }
+    return fresh.length;
+  }
+
   Future<void> toggle(BookModel book) async {
     final id = book.favoriteId;
     if (id.isEmpty) {

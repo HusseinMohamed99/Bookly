@@ -584,4 +584,39 @@ class AppStrings {
     'الكاميرا مقفولة. فعّلها من إعدادات الجهاز أو اكتب الرقم بنفسك تحت.',
     'Camera is off. Enable it in device settings, or type the ISBN below.',
   );
+  // Insights / challenges / import.
+  String get insightsTitle => _pick('تحدياتي وإحصائياتي', 'Challenges & stats');
+  String get monthlyChallenge => _pick('تحدي الشهر', 'Monthly challenge');
+  String get yearlyChallenge => _pick('تحدي السنة', 'Yearly challenge');
+  String get badgesTitle => _pick('شاراتي', 'My badges');
+  String get yearInBooks => _pick('حصاد السنة', 'Year in books');
+  String get shareYear => _pick('شارك حصادك', 'Share your year');
+  String get pagesReadLabel => _pick('صفحة قرأتها', 'pages read');
+  String get minutesEstimate =>
+      _pick('دقيقة قراءة (تقدير)', 'reading minutes (estimate)');
+  String get topAuthors =>
+      _pick('أكتر مؤلفين على رفّي', 'Top authors on my shelf');
+  String get topCategories => _pick('أكتر تصنيفات', 'Top categories');
+  String get goodreadsImport =>
+      _pick('استيراد من جودريدز', 'Import from Goodreads');
+  String get goodreadsHint => _pick(
+    'اختار ملف التصدير من جودريدز وهنضيف كتبك لرفّك.',
+    'Pick your Goodreads export file and we add your books to your shelf.',
+  );
+  String importReport(int added, int skipped, int unmatched) => _pick(
+    'اتضاف $added كتاب، اتخطى $skipped، و$unmatched من غير رقم دولي.',
+    'Added $added books, skipped $skipped, $unmatched without ISBN.',
+  );
+  String badgeName(String id) => switch (id) {
+    'first' => _pick('أول كتاب على الرفّ', 'First book shelved'),
+    'finished1' => _pick('خلّصت أول كتاب', 'First finish'),
+    'finished10' => _pick('١٠ كتب مخلّصة', '10 finished'),
+    'streak7' => _pick('سلسلة ٧ أيام', '7-day streak'),
+    'streak30' => _pick('سلسلة ٣٠ يوم', '30-day streak'),
+    'arabic5' => _pick('قارئ عربي', 'Arabic reader'),
+    'explorer' => _pick('مستكشف تصنيفات', 'Category explorer'),
+    'challenge' => _pick('بطل التحدي السنوي', 'Yearly challenge champion'),
+    'pages1000' => _pick('١٠٠٠ صفحة', '1,000 pages'),
+    _ => id,
+  };
 }

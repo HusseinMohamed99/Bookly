@@ -46,6 +46,15 @@ class AppStrings {
     'حصلت مشكلة وإحنا بنجيب الكتب.',
     'Something went wrong loading books.',
   );
+  String get booksUnavailable => _pick(
+    'الكتب مش متاحة دلوقتي. حاول تاني بعد شوية، ورفّك المحفوظ شغال عادي.',
+    'Books are unavailable right now. Try again in a bit — your saved '
+        'shelf still works.',
+  );
+  String get noInternet => _pick(
+    'مفيش اتصال بالنت. اتأكد من الاتصال وحاول تاني.',
+    'No internet connection. Check your connection and try again.',
+  );
 
   // Search.
   String get searchTitle => _pick('ابحث في الرفوف', 'Search the shelves');
@@ -209,10 +218,18 @@ class AppStrings {
 
   // Settings / reader / discovery / share / reminder.
   String get settings => _pick('الإعدادات', 'Settings');
-  String get themeMode => _pick('المظهر', 'Appearance');
-  String get themeDark => _pick('ليلي', 'Dark');
-  String get themeLight => _pick('نهاري', 'Light');
-  String get themeSystem => _pick('حسب الجهاز', 'System');
+  String get settingsSubtitle => _pick(
+    'رفّ الليل على ذوقك، من غير لفّ ودوران',
+    'Your night shelf, tuned your way',
+  );
+  String get settingsReading => _pick('القراءة والنتائج', 'Reading & results');
+  String get settingsAlerts => _pick('التنبيهات', 'Notifications');
+  String get settingsApp => _pick('التطبيق', 'App');
+  String get appLanguage => _pick('لغة التطبيق', 'App language');
+  String get darkShelfNote => _pick(
+    'رفّ ليلي دايمًا — دي هويته',
+    'Raff is always a night shelf — that is its identity',
+  );
   String get readerFontSize => _pick('حجم خط القارئ', 'Reader font size');
   String get resultsLanguage => _pick('لغة النتائج', 'Results language');
   String get clearCache => _pick('مسح الكاش', 'Clear cache');

@@ -83,12 +83,7 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
           children: <Widget>[
             IconButton(
               onPressed: () => GoRouter.of(context).pop(),
-              icon: Icon(
-                Icons.arrow_back_rounded,
-                color: Theme.of(context).brightness == Brightness.light
-                    ? AppColors.navy
-                    : AppColors.cream,
-              ),
+              icon: Icon(Icons.arrow_back_rounded, color: AppColors.cream),
             ),
             const Spacer(),
             IconButton(

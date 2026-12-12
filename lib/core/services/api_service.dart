@@ -1,9 +1,13 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:raff/core/services/app_config.dart';
 
+/// Thrown when no Books key was compiled in. The [message] is safe to
+/// show users in either language context (the UI localizes it further);
+/// the developer remedy is logged in debug builds only, never displayed.
 class MissingApiKeyException implements Exception {
   const MissingApiKeyException([
-    this.message = 'Google Books API key is missing. Run with --dart-define=GOOGLE_BOOKS_API_KEY=<your_key> to load books.',
+    this.message = 'Books are unavailable right now.',
   ]);
 
   final String message;
@@ -27,6 +31,12 @@ class ApiService {
   }) {
     final trimmedKey = apiKey.trim();
     if (trimmedKey.isEmpty) {
+      if (kDebugMode) {
+        debugPrint(
+          'Raff: GOOGLE_BOOKS_API_KEY dart-define absent; '
+          'books unavailable in this run.',
+        );
+      }
       throw const MissingApiKeyException();
     }
 

@@ -61,8 +61,20 @@ class ShelfSectionTitle extends StatelessWidget {
   }
 }
 
-/// Honest error state: the failure message passes through (including the
-/// 429 quota message) with a retry action.
+/// Maps an internal failure message to a friendly, localized user
+/// message. Raw server/developer text is NEVER shown to users.
+String friendlyBookError(AppStrings strings, String message) {
+  final lower = message.toLowerCase();
+  if (lower.contains('quota')) return strings.quotaReached;
+  if (lower.contains('internet') ||
+      lower.contains('connection') ||
+      lower.contains('timeout')) {
+    return strings.noInternet;
+  }
+  return strings.booksUnavailable;
+}
+
+/// Honest error state with a friendly localized message and retry.
 class ShelfErrorView extends StatelessWidget {
   const ShelfErrorView({
     super.key,
@@ -84,7 +96,7 @@ class ShelfErrorView extends StatelessWidget {
           const Icon(Icons.cloud_off_rounded, color: AppColors.coral, size: 40),
           const SizedBox(height: 12),
           Text(
-            message,
+            friendlyBookError(strings, message),
             textAlign: TextAlign.center,
             style: AppTextStyles.textStyle16(color: AppColors.muted),
           ),
@@ -257,7 +269,7 @@ class LoadMoreButton extends StatelessWidget {
         children: <Widget>[
           if (error != null) ...<Widget>[
             Text(
-              error!,
+              friendlyBookError(strings, error!),
               textAlign: TextAlign.center,
               style: AppTextStyles.textStyle14(color: AppColors.coral),
             ),

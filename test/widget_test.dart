@@ -136,7 +136,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.textContaining('GOOGLE_BOOKS_API_KEY'), findsOneWidget);
+    // Friendly user message only — never developer instructions.
+    expect(find.textContaining('GOOGLE_BOOKS_API_KEY'), findsNothing);
+    expect(find.textContaining('--dart-define'), findsNothing);
+    expect(find.textContaining('Books are unavailable'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
 
     await cubit.close();

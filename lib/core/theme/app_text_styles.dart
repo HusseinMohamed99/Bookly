@@ -6,13 +6,8 @@ import 'package:flutter/material.dart';
 /// added by the owner), so the platform default family is used with strong
 /// weights; only [fontFamily] needs to change once the fonts land.
 class AppTextStyles {
-  /// Set by the app shell from the active brightness so default text stays
-  /// readable on both the navy room and the cream wall. Card-internal text
-  /// passes an explicit cream where it sits on navy furniture.
-  static bool lightMode = false;
-
-  static Color get _defaultColor =>
-      lightMode ? AppColors.navy : AppColors.cream;
+  /// Raff is dark-only (Night Shelf); default text is always cream.
+  static const Color _defaultColor = AppColors.cream;
 
   static TextStyle textStyle14({Color? color, FontWeight? fontWeight}) =>
       TextStyle(

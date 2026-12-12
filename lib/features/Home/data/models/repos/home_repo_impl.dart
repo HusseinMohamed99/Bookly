@@ -197,7 +197,8 @@ class HomeRepoImpl implements HomeRepo {
       if (e is DioException) {
         return left(ServerFailure.fromDioError(e));
       }
-      return left(ServerFailure(e.toString()));
+      // Unknown/developer errors never reach the UI verbatim.
+      return left(ServerFailure('Books are unavailable right now.'));
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:raff/core/extensions/context_extensions.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
+import 'package:raff/core/utils/arabic_books.dart';
 import 'package:raff/core/utils/book_categories.dart';
 import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
@@ -32,10 +33,15 @@ class HomeViewBody extends StatefulWidget {
 }
 
 class _HomeViewBodyState extends State<HomeViewBody> {
-  String _selectedCategory = defaultCategoryQuery;
+  String? _selectedCategory;
+  String get _category =>
+      _selectedCategory ??
+      (context.strings.isArabic
+          ? defaultArabicCategoryQuery
+          : defaultCategoryQuery);
 
   void _selectCategory(BookCategory category) {
-    if (category.query == _selectedCategory) {
+    if (category.query == _category) {
       return;
     }
     setState(() => _selectedCategory = category.query);
@@ -50,11 +56,11 @@ class _HomeViewBodyState extends State<HomeViewBody> {
   Future<void> _refresh() async {
     await Future.wait<void>(<Future<void>>[
       context.read<FeaturedBooksCubit>().getFeaturedBooks(
-        category: _selectedCategory,
+        category: _category,
         forceRefresh: true,
       ),
       context.read<NewestBookCubit>().getNewestBooks(
-        category: _selectedCategory,
+        category: _category,
         forceRefresh: true,
       ),
     ]);
@@ -111,7 +117,7 @@ class _HomeViewBodyState extends State<HomeViewBody> {
           ),
           const SizedBox(height: 20),
           RaffChipRail<String>(
-            selected: _selectedCategory,
+            selected: _category,
             onSelected: (query) {
               final category = bookCategories.firstWhere(
                 (c) => c.query == query,
@@ -231,7 +237,10 @@ class _HomeViewBodyState extends State<HomeViewBody> {
               // Deterministic daily pick from real featured books.
               final now = DateTime.now();
               final seed = now.year * 372 + now.month * 31 + now.day;
-              final book = state.books[seed % state.books.length];
+              final pool = strings.isArabic
+                  ? preferArabicBooks(state.books)
+                  : state.books;
+              final book = pool[seed % pool.length];
               return Padding(
                 padding: const EdgeInsets.only(top: 28),
                 child: Column(

@@ -222,7 +222,7 @@ class _SearchFilterChipsState extends State<SearchFilterChips> {
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: () => setSheetState(
-                                () => draft = const SearchFilters(),
+                                () => draft = cubit.defaultFilters,
                               ),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.amber,

@@ -51,7 +51,8 @@ void main() {
     await pumpBar(tester);
     expect(tester.takeException(), isNull);
     expect(find.text('الفلاتر'), findsOneWidget);
-    expect(find.text('من غير فلاتر — كل الكتب'), findsOneWidget);
+    expect(find.text('عربي'), findsOneWidget); // Arabic default summary chip
+    expect(find.text('1'), findsOneWidget);
     // The four old stacked groups are not on the screen anymore.
     expect(find.text('المؤلف'), findsNothing);
     expect(find.text('أي لغة'), findsNothing);
@@ -74,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('المؤلف'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('عربي'));
+    await tester.tap(find.text('عربي').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('طبّق الفلاتر'));
     await tester.pumpAndSettle();
@@ -114,13 +115,17 @@ void main() {
 
     await tester.tap(find.text('الفلاتر'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('صفّر الكل'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('صفّر الكل'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('طبّق الفلاتر'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('طبّق الفلاتر'));
     await tester.pumpAndSettle();
 
-    expect(cubit.filters, const SearchFilters());
-    expect(find.text('من غير فلاتر — كل الكتب'), findsOneWidget);
+    expect(cubit.filters, const SearchFilters(language: 'ar'));
+    expect(find.text('عربي'), findsOneWidget);
     expect(find.text('4'), findsNothing);
   });
 }

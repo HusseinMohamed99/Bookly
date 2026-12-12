@@ -7,6 +7,7 @@ import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:raff/features/Home/data/models/book_model/book_model.dart';
 import 'package:raff/core/routing/app_router.dart';
+import 'package:raff/core/services/tts_service.dart';
 import 'package:raff/features/Home/presentation/views/widgets/share_book_dialog.dart';
 import 'package:raff/features/Home/presentation/views/widgets/similar_book_list_view.dart';
 import 'package:raff/features/Downloads/presentation/views/widgets/download_book_section.dart';
@@ -37,6 +38,14 @@ class BookDetailsViewBody extends StatefulWidget {
 
 class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
   bool _descriptionExpanded = false;
+  final TtsService _tts = TtsService();
+  bool _listening = false;
+
+  @override
+  void dispose() {
+    _tts.stop();
+    super.dispose();
+  }
 
   String _statusLabel(AppStrings strings, BookStatus status) {
     switch (status) {
@@ -305,6 +314,26 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
                 ? TextOverflow.visible
                 : TextOverflow.ellipsis,
             style: AppTextStyles.textStyle16(color: AppColors.muted),
+          ),
+          OutlinedButton.icon(
+            onPressed: () async {
+              if (_listening) {
+                await _tts.stop();
+                if (mounted) setState(() => _listening = false);
+              } else {
+                setState(() => _listening = true);
+                await _tts.speak(description, arabicUi: strings.isArabic);
+                if (mounted) setState(() => _listening = false);
+              }
+            },
+            icon: Icon(
+              _listening
+                  ? Icons.stop_circle_rounded
+                  : Icons.record_voice_over_rounded,
+            ),
+            label: Text(
+              _listening ? strings.stopListening : strings.listenAloud,
+            ),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,

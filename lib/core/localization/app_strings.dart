@@ -619,4 +619,13 @@ class AppStrings {
     'pages1000' => _pick('١٠٠٠ صفحة', '1,000 pages'),
     _ => id,
   };
+  String get quoteOfDay => _pick('اقتباس اليوم', 'Quote of the day');
+  String get quoteEnable =>
+      _pick('فعّل اقتباس يومي الساعة ٩ الصبح', 'Enable daily quote at 9 AM');
+  String get quoteDisable =>
+      _pick('اقفل الاقتباس اليومي', 'Turn off daily quote');
+  String get widgetUpdate =>
+      _pick('حدّث ويدجت الشاشة الرئيسية', 'Update home-screen widget');
+  String get listenAloud => _pick('اسمعه صوتيًا', 'Listen aloud');
+  String get stopListening => _pick('وقف الصوت', 'Stop audio');
 }

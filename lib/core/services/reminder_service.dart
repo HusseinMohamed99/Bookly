@@ -15,6 +15,7 @@ class ReminderService {
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   static const int reminderId = 7001;
+  static const int quoteId = 7002;
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
@@ -66,6 +67,7 @@ class ReminderService {
     required int minute,
     required String title,
     required String body,
+    int id = reminderId,
   }) async {
     await _ensureInitialized();
     final now = DateTime.now();
@@ -74,7 +76,7 @@ class ReminderService {
       next = next.add(const Duration(days: 1));
     }
     await _plugin.zonedSchedule(
-      id: reminderId,
+      id: id,
       title: title,
       body: body,
       scheduledDate: tz.TZDateTime.from(next.toUtc(), tz.UTC),
@@ -96,5 +98,10 @@ class ReminderService {
   Future<void> cancel() async {
     await _ensureInitialized();
     await _plugin.cancel(id: reminderId);
+  }
+
+  Future<void> cancelQuote() async {
+    await _ensureInitialized();
+    await _plugin.cancel(id: quoteId);
   }
 }

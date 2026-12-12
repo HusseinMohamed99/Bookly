@@ -68,7 +68,19 @@ class _SplashViewBodyState extends State<SplashViewBody>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          SvgPicture.asset(Assets.imagesLogo, height: 84),
+          Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: <Color>[
+                  AppColors.coral.withValues(alpha: 0.30),
+                  AppColors.navy.withValues(alpha: 0),
+                ],
+              ),
+            ),
+            child: SvgPicture.asset(Assets.imagesLogo, height: 84),
+          ),
           const SizedBox(height: 24),
           Text(
             strings.appTitle,

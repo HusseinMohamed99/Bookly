@@ -8,7 +8,11 @@
     <TextView
         android:id="@+id/widget_book"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:gravity="top"
+        android:maxLines="2"
         android:text="Raff — رفّ"
         android:textColor="#F5E9D5"
         android:textSize="18sp"
@@ -18,6 +22,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:maxLines="2"
         android:textColor="#EF8262"
         android:textSize="14sp" />
 </LinearLayout>

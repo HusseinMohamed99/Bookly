@@ -25,4 +25,23 @@ void main() {
       expect(values, hasLength(1), reason: pattern.pattern);
     }
   });
+
+  test(
+    'Both landing galleries include the settings screen and valid images',
+    () {
+      final html = File('docs/index.html').readAsStringSync();
+      final galleries = html.split('<div class="shots">').skip(1).toList();
+      expect(galleries, hasLength(2));
+      for (final (index, gallery) in galleries.indexed) {
+        final images = RegExp(r'src="(screenshots/[^"]+)"')
+            .allMatches(gallery.split('</div>').first)
+            .map((match) => match.group(1)!);
+        final suffix = index == 0 ? '' : '-en';
+        expect(images, contains('screenshots/05-settings$suffix.png'));
+        for (final image in images) {
+          expect(File('docs/$image').lengthSync(), greaterThan(0));
+        }
+      }
+    },
+  );
 }

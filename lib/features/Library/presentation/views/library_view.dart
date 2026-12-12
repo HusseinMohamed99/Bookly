@@ -116,6 +116,25 @@ class _LibraryViewBodyState extends State<LibraryViewBody> {
               ),
               label: Text(strings.downloadsTitle),
             ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  GoRouter.of(context).push(AppRouter.insightsView),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.amber,
+                side: const BorderSide(color: AppColors.wood),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: const RaffIconBadge(
+                icon: Icons.emoji_events_rounded,
+                size: 34,
+                iconSize: 19,
+              ),
+              label: Text(strings.insightsTitle),
+            ),
             const SizedBox(height: 20),
             Row(
               children: <Widget>[

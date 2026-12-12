@@ -5,6 +5,7 @@ import 'package:raff/core/routing/app_router.dart';
 import 'package:raff/core/services/service_locator.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
+import 'package:raff/core/widgets/raff_icons.dart';
 import 'package:raff/core/widgets/shelf_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -83,7 +84,24 @@ class _OnboardingViewState extends State<OnboardingView> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          Icon(icon, size: 84, color: AppColors.coral),
+                          Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                colors: <Color>[
+                                  AppColors.coral.withValues(alpha: 0.28),
+                                  AppColors.navyCard.withValues(alpha: 0),
+                                ],
+                              ),
+                            ),
+                            child: RaffIconBadge(
+                              icon: icon,
+                              size: 104,
+                              iconSize: 52,
+                              filled: true,
+                            ),
+                          ),
                           const SizedBox(height: 28),
                           Text(
                             title,

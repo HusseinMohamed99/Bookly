@@ -83,8 +83,8 @@ void main() {
       await service.dispose();
     });
 
-    test('app version constant matches the 2.5.2 release', () {
-      expect(AppConfig.appVersion, '2.5.2');
+    test('app version constant matches the 2.5.3 release', () {
+      expect(AppConfig.appVersion, '2.5.3');
     });
   });
 

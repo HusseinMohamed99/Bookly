@@ -10,7 +10,9 @@ plugins {
 }
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
+val keystorePropertiesFile = System.getenv("RAFF_SIGNING_PROPERTIES")
+    ?.let { file(it) }
+    ?: file("${System.getProperty("user.home")}/keys/raff/key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
@@ -40,15 +42,15 @@ android {
         if (keystorePropertiesFile.exists()) {
             create("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
-                    ?: error("keyAlias missing in android/key.properties")
+                    ?: error("keyAlias missing in external signing properties")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                    ?: error("keyPassword missing in android/key.properties")
+                    ?: error("keyPassword missing in external signing properties")
                 storeFile = rootProject.file(
                     keystoreProperties.getProperty("storeFile")
-                        ?: error("storeFile missing in android/key.properties"),
+                        ?: error("storeFile missing in external signing properties"),
                 )
                 storePassword = keystoreProperties.getProperty("storePassword")
-                    ?: error("storePassword missing in android/key.properties")
+                    ?: error("storePassword missing in external signing properties")
             }
         }
     }
@@ -58,7 +60,7 @@ android {
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
-                signingConfigs.getByName("debug")
+                error("Release signing requires external RAFF_SIGNING_PROPERTIES")
             }
         }
     }

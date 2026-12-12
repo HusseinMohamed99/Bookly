@@ -25,3 +25,15 @@ the app on every device: a build older than 2.6.1 syncing afterwards
 rewrites the document without the highlights key. Downloaded files and the API key never sync.
 Deleting the account in Settings deletes the synced document and the
 auth user; on-device data is erased separately via "Erase all my data".
+
+## Reviews (v2.6.2) — owner must publish the updated rules
+
+Real reader reviews live at `reviews/{bookId}/items/{uid}`: publicly
+readable (guests included), writable/deletable only by the signed-in
+owner of that review, with field validation in the rules. Reports go
+to `reports/{id}` (create-only for the reporter; read them in the
+Firebase console — the app cannot). **Until you publish the updated
+`firestore.rules` (step 3 above), reviews will show an honest load
+failure and nothing can be posted** — sync keeps working either way.
+Averages are computed only from real review documents; there are no
+seeded or imported ratings.

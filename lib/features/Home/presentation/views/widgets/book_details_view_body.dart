@@ -14,6 +14,7 @@ import 'package:raff/features/Library/data/models/favorite_book.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_state.dart';
 import 'package:raff/features/Library/presentation/views/widgets/book_personal_actions.dart';
+import 'package:raff/features/Reviews/presentation/views/widgets/book_reviews_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -320,6 +321,8 @@ class _BookDetailsViewBodyState extends State<BookDetailsViewBody> {
             ),
           ),
         ],
+        const SizedBox(height: 28),
+        BookReviewsSection(book: book),
         const SizedBox(height: 28),
         ShelfSectionTitle(title: strings.similarShelf),
         const SizedBox(height: 16),

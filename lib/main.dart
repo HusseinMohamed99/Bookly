@@ -10,7 +10,6 @@ import 'package:raff/core/widgets/app_gate.dart';
 import 'package:raff/core/theme/app_theme.dart';
 import 'package:raff/features/Discovery/presentation/view_model/discovery_cubit/discovery_cubit.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_cubit.dart';
-import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_state.dart';
 import 'package:raff/features/Home/data/models/repos/home_repo_impl.dart';
 import 'package:raff/features/Home/presentation/view_model/featured_books_cubit/featured_books_cubit.dart';
 import 'package:raff/features/Home/presentation/view_model/newest_book_cubit/newest_book_cubit.dart';
@@ -75,41 +74,37 @@ class MyApp extends StatelessWidget {
       ],
       child: BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) {
-          return BlocBuilder<SettingsCubit, SettingsState>(
-            builder: (context, settings) {
-              return MaterialApp.router(
-                routerConfig: AppRouter.router,
-                debugShowCheckedModeBanner: false,
-                title: const AppStrings(true).appTitle,
-                locale: locale,
-                supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-                localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                // Dark only: Night Shelf is the app's identity.
-                theme: AppTheme.dark,
-                darkTheme: AppTheme.dark,
-                themeMode: ThemeMode.dark,
-                builder: (context, child) {
-                  final service = firebaseService;
-                  final app = child ?? const SizedBox.shrink();
-                  if (service == null) {
-                    return AppGate(
-                      snapshot: RemoteConfigSnapshot.defaults,
-                      child: app,
-                    );
-                  }
-                  return StreamBuilder<RemoteConfigSnapshot>(
-                    stream: service.snapshots,
-                    initialData: service.currentSnapshot,
-                    builder: (context, snapshot) => AppGate(
-                      snapshot: snapshot.data ?? RemoteConfigSnapshot.defaults,
-                      child: app,
-                    ),
-                  );
-                },
+          return MaterialApp.router(
+            routerConfig: AppRouter.router,
+            debugShowCheckedModeBanner: false,
+            title: const AppStrings(true).appTitle,
+            locale: locale,
+            supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            // Dark only: Night Shelf is the app's identity.
+            theme: AppTheme.dark,
+            darkTheme: AppTheme.dark,
+            themeMode: ThemeMode.dark,
+            builder: (context, child) {
+              final service = firebaseService;
+              final app = child ?? const SizedBox.shrink();
+              if (service == null) {
+                return AppGate(
+                  snapshot: RemoteConfigSnapshot.defaults,
+                  child: app,
+                );
+              }
+              return StreamBuilder<RemoteConfigSnapshot>(
+                stream: service.snapshots,
+                initialData: service.currentSnapshot,
+                builder: (context, snapshot) => AppGate(
+                  snapshot: snapshot.data ?? RemoteConfigSnapshot.defaults,
+                  child: app,
+                ),
               );
             },
           );

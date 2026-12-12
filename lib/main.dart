@@ -76,7 +76,7 @@ class MyApp extends StatelessWidget {
       child: BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) {
           return BlocBuilder<SettingsCubit, SettingsState>(
-            builder: (context, _) {
+            builder: (context, settings) {
               return MaterialApp.router(
                 routerConfig: AppRouter.router,
                 debugShowCheckedModeBanner: false,

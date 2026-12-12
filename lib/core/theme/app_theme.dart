@@ -38,45 +38,6 @@ abstract class AppTheme {
           IconThemeData(color: AppColors.cream),
         ),
       ),
-      switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith<Color>(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.navy
-              : AppColors.muted,
-        ),
-        trackColor: WidgetStateProperty.resolveWith<Color>(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.coral
-              : AppColors.navyCard,
-        ),
-        trackOutlineColor: const WidgetStatePropertyAll<Color>(AppColors.wood),
-      ),
-      dialogTheme: const DialogThemeData(
-        backgroundColor: AppColors.navyLight,
-        titleTextStyle: TextStyle(
-          color: AppColors.cream,
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
-        ),
-        contentTextStyle: TextStyle(color: AppColors.muted, fontSize: 15),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.navyCard,
-        labelStyle: const TextStyle(color: AppColors.muted),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.wood),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.wood),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.amber),
-        ),
-      ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.navyCard,
         selectedColor: AppColors.coral,

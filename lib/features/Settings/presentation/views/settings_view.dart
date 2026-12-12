@@ -475,7 +475,7 @@ class _HeroCard extends StatelessWidget {
       child: Row(
         children: <Widget>[
           const RaffIconBadge(
-            icon: Icons.nightlight_round,
+            icon: Icons.dark_mode_rounded,
             size: 56,
             iconSize: 30,
             filled: true,

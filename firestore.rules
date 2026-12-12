@@ -1,13 +1,55 @@
 rules_version = '2';
 
-// Raff optional cloud sync: a signed-in user can read/write ONLY their
-// own document (users/{uid}). No public access, no cross-user access.
+// Raff optional cloud sync + real reader reviews.
+// - users/{uid}: a signed-in user reads/writes ONLY their own document.
+// - reviews/{bookId}/items/{uid}: publicly readable; a signed-in user
+//   creates/updates/deletes ONLY their own review, with validated fields.
+// - reports/{id}: a signed-in user can only create a report about
+//   someone else's review; nobody reads reports from the app (the owner
+//   reviews them in the Firebase console).
+// Everything else is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
       allow read, write: if request.auth != null
         && request.auth.uid == userId;
     }
+
+    match /reviews/{bookId}/items/{userId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(
+             ['bookId', 'uid', 'displayName', 'rating', 'text',
+              'createdAt', 'updatedAt'])
+        && request.resource.data.bookId == bookId
+        && request.resource.data.uid == userId
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 1
+        && request.resource.data.displayName.size() <= 60
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 1000;
+      allow delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    match /reports/{reportId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(
+             ['bookId', 'reviewUid', 'reporterUid', 'reason', 'createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.reviewUid is string
+        && request.resource.data.reviewUid != request.auth.uid
+        && request.resource.data.bookId is string
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 1
+        && request.resource.data.reason.size() <= 500;
+      allow read, update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

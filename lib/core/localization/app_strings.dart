@@ -314,8 +314,8 @@ class AppStrings {
       _pick('الإصدار $version', 'Version $version');
   String get privacyTitle => _pick('الخصوصية', 'Privacy');
   String get privacyBody => _pick(
-    'رفّك وملاحظاتك وتقدمك محفوظة على جهازك، والحساب اختياري: لو سجّلت دخول بتتزامن نسخة من رفّك لحسابك بس عشان توصله من أجهزتك، وتقدر تحذف الحساب والنسخة دي في أي وقت. الكتب وبياناتها من Google Books API وبتحتاج نت. متابعة الأعطال والتحديثات عن بُعد بتشتغل بس لو المطوّر فعّلها بمفاتيحه.',
-    'Your shelf, notes and progress live on your device, and an account is optional: if you sign in, a copy of your shelf syncs to your account only so your devices can reach it, and you can delete the account and that copy anytime. Books and their data come from the Google Books API and need internet. Crash reporting and remote updates run only if the developer enabled them with his keys.',
+    'رفّك وملاحظاتك وتقدمك محفوظة على جهازك، والحساب اختياري: لو سجّلت دخول بتتزامن نسخة من رفّك لحسابك بس عشان توصله من أجهزتك، وتقدر تحذف الحساب والنسخة دي في أي وقت. لو نشرت تقييمًا لكتاب، تقييمك والاسم اللي اخترته بيظهروا علنًا لقرّاء رفّ وتقدر تحذفه في أي وقت. الكتب وبياناتها من Google Books API وبتحتاج نت. متابعة الأعطال والتحديثات عن بُعد بتشتغل بس لو المطوّر فعّلها بمفاتيحه.',
+    'Your shelf, notes and progress live on your device, and an account is optional: if you sign in, a copy of your shelf syncs to your account only so your devices can reach it, and you can delete the account and that copy anytime. If you publish a book review, your review and chosen name are shown publicly to Raff readers and you can delete it anytime. Books and their data come from the Google Books API and need internet. Crash reporting and remote updates run only if the developer enabled them with his keys.',
   );
   String get supportTitle => _pick('الدعم', 'Support');
   String get supportBody => _pick(
@@ -509,6 +509,59 @@ class AppStrings {
   );
   String downloadsStorage(String size) =>
       _pick('المساحة المستخدمة: $size', 'Storage used: $size');
+
+  // Real reviews & ratings (Firestore, signed-in writers, public read).
+  String get reviewsTitle => _pick('تقييمات القرّاء', 'Reader reviews');
+  String get reviewsEmpty => _pick(
+    'لسه مفيش تقييمات حقيقية للكتاب ده. أول تقييم ممكن يكون تقييمك.',
+    'No real reviews for this book yet. Yours could be the first.',
+  );
+  String get reviewsUnavailable => _pick(
+    'التقييمات لسه مش مفعّلة في النسخة دي.',
+    'Reviews are not enabled in this build yet.',
+  );
+  String get reviewsLoadFailed => _pick(
+    'معرفناش نحمّل التقييمات دلوقتي. اتأكد من النت وحاول تاني.',
+    'Could not load reviews right now. Check your connection and retry.',
+  );
+  String reviewsCount(int count) => _pick(
+    count == 1 ? 'تقييم حقيقي واحد' : '$count تقييم حقيقي',
+    count == 1 ? '1 real review' : '$count real reviews',
+  );
+  String get reviewsSignInPrompt => _pick(
+    'سجّل دخول عشان تقيّم الكتاب وتكتب رأيك. التقييمات اللي هنا حقيقية من قرّاء رفّ.',
+    'Sign in to rate this book and write your review. The reviews here are real ones from Raff readers.',
+  );
+  String get reviewsGoSignIn => _pick('تسجيل الدخول', 'Sign in');
+  String get yourReview => _pick('تقييمك', 'Your review');
+  String get reviewNameLabel =>
+      _pick('اسمك اللي هيظهر مع التقييم', 'Name shown with your review');
+  String get reviewTextLabel => _pick('رأيك في الكتاب', 'Your review');
+  String get reviewTextHint =>
+      _pick('إيه اللي عجبك أو ما عجبكش؟', 'What did you love, or not?');
+  String get reviewSave => _pick('انشر تقييمي', 'Publish my review');
+  String get reviewUpdate => _pick('حدّث تقييمي', 'Update my review');
+  String get reviewDelete => _pick('احذف تقييمي', 'Delete my review');
+  String get reviewSaved =>
+      _pick('تقييمك اتنشر ✅', 'Your review is published ✅');
+  String get reviewDeleted => _pick('تقييمك اتحذف', 'Your review was deleted');
+  String get reviewInvalid => _pick(
+    'اختار عدد النجوم واكتب اسمك اللي هيظهر.',
+    'Pick a star rating and write the name to show.',
+  );
+  String get reviewFailed => _pick(
+    'ما كملتش. اتأكد من النت وحاول تاني.',
+    'That did not go through. Check your connection and retry.',
+  );
+  String get reviewReport => _pick('بلّغ عن التقييم', 'Report review');
+  String get reviewReportReason => _pick('سبب البلاغ', 'Reason for reporting');
+  String get reviewReportSend => _pick('ابعت البلاغ', 'Send report');
+  String get reviewReported =>
+      _pick('بلاغك وصل، شكرًا ✅', 'Your report was sent — thank you ✅');
+  String get reviewPublicNote => _pick(
+    'تقييمك واسمك اللي اخترته هيظهروا لكل قرّاء رفّ، وتقدر تعدّلهم أو تحذفهم في أي وقت.',
+    'Your review and chosen name will be visible to all Raff readers; you can edit or delete them anytime.',
+  );
 
   // ISBN scan / manual entry.
   String get isbnScanTitle => _pick('امسح الرقم الدولي', 'Scan ISBN');

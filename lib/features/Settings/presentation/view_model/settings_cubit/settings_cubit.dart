@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:raff/features/Reader/data/reader_theme.dart';
 import 'package:raff/features/Settings/presentation/view_model/settings_cubit/settings_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,6 +11,8 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   static const String themeKey = 'raff_theme_mode';
   static const String readerFontKey = 'raff_reader_font_size';
+  static const String readerLineSpacingKey = 'raff_reader_line_spacing';
+  static const String readerThemeKey = 'raff_reader_theme';
   static const String resultsLanguageKey = 'raff_results_language';
   static const String reminderEnabledKey = 'raff_reminder_enabled';
   static const String reminderHourKey = 'raff_reminder_hour';
@@ -26,6 +29,10 @@ class SettingsCubit extends Cubit<SettingsState> {
           ? ThemeMode.system
           : ThemeMode.dark,
       readerFontSize: preferences.getDouble(readerFontKey) ?? 18,
+      readerLineSpacing: ReaderLineSpacing.clamp(
+        preferences.getDouble(readerLineSpacingKey) ?? ReaderLineSpacing.normal,
+      ),
+      readerTheme: ReaderTheme.fromName(preferences.getString(readerThemeKey)),
       resultsLanguage: preferences.getString(resultsLanguageKey),
       reminderEnabled: preferences.getBool(reminderEnabledKey) ?? false,
       reminderHour: preferences.getInt(reminderHourKey) ?? 20,
@@ -42,6 +49,17 @@ class SettingsCubit extends Cubit<SettingsState> {
     final value = size < 14 ? 14.0 : (size > 28 ? 28.0 : size);
     emit(state.copyWith(readerFontSize: value));
     await _preferences.setDouble(readerFontKey, value);
+  }
+
+  Future<void> setReaderLineSpacing(double spacing) async {
+    final value = ReaderLineSpacing.clamp(spacing);
+    emit(state.copyWith(readerLineSpacing: value));
+    await _preferences.setDouble(readerLineSpacingKey, value);
+  }
+
+  Future<void> setReaderTheme(ReaderTheme theme) async {
+    emit(state.copyWith(readerTheme: theme));
+    await _preferences.setString(readerThemeKey, theme.name);
   }
 
   Future<void> setResultsLanguage(String? language) async {

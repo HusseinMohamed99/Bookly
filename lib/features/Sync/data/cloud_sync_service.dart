@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:raff/features/Library/data/models/custom_shelf.dart';
 import 'package:raff/features/Library/data/models/favorite_book.dart';
+import 'package:raff/features/Reader/data/page_highlight.dart';
 import 'package:raff/features/Sync/data/sync_merge.dart';
 
 /// Optional account + cloud sync (guest-first).
@@ -130,12 +131,18 @@ class CloudSyncService {
   /// returns it for the caller to apply locally. Returns null on any
   /// failure (signed out, console not enabled yet, offline first run).
   Future<
-    ({List<FavoriteBook> books, List<CustomShelf> shelves, int yearlyGoal})?
+    ({
+      List<FavoriteBook> books,
+      List<CustomShelf> shelves,
+      int yearlyGoal,
+      List<PageHighlight> highlights,
+    })?
   >
   syncNow({
     required List<FavoriteBook> localBooks,
     required List<CustomShelf> localShelves,
     required int localGoal,
+    List<PageHighlight> localHighlights = const <PageHighlight>[],
   }) async {
     final user = currentUser;
     if (!isAvailable || user == null) return null;
@@ -152,16 +159,26 @@ class CloudSyncService {
       final mergedBooks = SyncMerge.books(localBooks, remoteBooks);
       final mergedShelves = SyncMerge.shelves(localShelves, remoteShelves);
       final mergedGoal = SyncMerge.yearlyGoal(localGoal, remoteGoal);
+      // Reading position rides inside each book (progressPage); page
+      // highlights/notes sync alongside under their own key. Payloads
+      // from older builds simply have no such key, so local highlights
+      // survive the union untouched.
+      final mergedHighlights = SyncMerge.highlights(
+        localHighlights,
+        _decodeHighlights(data['readerHighlights']),
+      );
       await doc.set(<String, dynamic>{
         'books': mergedBooks.map((b) => b.toJson()).toList(),
         'shelves': mergedShelves.map((s) => s.toJson()).toList(),
         'yearlyGoal': mergedGoal,
+        'readerHighlights': mergedHighlights.map((h) => h.toJson()).toList(),
         'updatedAt': DateTime.now().toUtc().toIso8601String(),
       });
       return (
         books: mergedBooks,
         shelves: mergedShelves,
         yearlyGoal: mergedGoal,
+        highlights: mergedHighlights,
       );
     } catch (error) {
       if (kDebugMode) debugPrint('CloudSync syncNow failed: $error');
@@ -178,6 +195,19 @@ class CloudSyncService {
               FavoriteBook.fromJson(m.map((k, v) => MapEntry(k.toString(), v))),
         )
         .where((b) => b.id.isNotEmpty)
+        .toList();
+  }
+
+  List<PageHighlight> _decodeHighlights(Object? raw) {
+    if (raw is! List) return const <PageHighlight>[];
+    return raw
+        .whereType<Map<dynamic, dynamic>>()
+        .map(
+          (m) => PageHighlight.fromJson(
+            m.map((k, v) => MapEntry(k.toString(), v)),
+          ),
+        )
+        .where((h) => h.id.isNotEmpty && h.bookId.isNotEmpty)
         .toList();
   }
 

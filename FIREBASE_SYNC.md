@@ -19,7 +19,9 @@ an honest "not enabled in this build" note and nothing breaks.
    never commit their values.
 
 What syncs: library books (status, note, personal rating, progress,
-shelf membership), custom shelves, and the yearly goal — merged
-last-write-wins per book. Downloaded files and the API key never sync.
+shelf membership), custom shelves, the yearly goal, and reader page
+highlights/notes — merged last-write-wins per book/highlight. Update
+the app on every device: a build older than 2.6.1 syncing afterwards
+rewrites the document without the highlights key. Downloaded files and the API key never sync.
 Deleting the account in Settings deletes the synced document and the
 auth user; on-device data is erased separately via "Erase all my data".

@@ -1,12 +1,14 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:raff/core/extensions/context_extensions.dart';
 import 'package:raff/core/services/service_locator.dart';
 import 'package:raff/core/theme/app_colors.dart';
 import 'package:raff/core/theme/app_text_styles.dart';
 import 'package:raff/core/widgets/custom_snack_bar.dart';
 import 'package:raff/features/Library/presentation/view_model/favorites_cubit/favorites_cubit.dart';
+import 'package:raff/features/Reader/data/page_highlight.dart';
 import 'package:raff/features/Sync/data/cloud_sync_service.dart';
 
 /// Optional account + sync block in Settings. Guest-first: signed out it
@@ -35,16 +37,21 @@ class _AccountSyncSectionState extends State<AccountSyncSection> {
   Future<void> _runSync() async {
     final strings = context.strings;
     final favorites = context.read<FavoritesCubit>();
+    final highlightsStore = ReaderHighlightsStore(
+      getIt.get<SharedPreferences>(),
+    );
     final result = await _service.syncNow(
       localBooks: favorites.state.books,
       localShelves: favorites.state.shelves,
       localGoal: favorites.state.yearlyGoal,
+      localHighlights: highlightsStore.loadAll(),
     );
     if (!mounted) return;
     if (result == null) {
       customSnackBar(context, strings.syncFailed);
       return;
     }
+    await highlightsStore.saveAll(result.highlights);
     await favorites.applySynced(
       books: result.books,
       shelves: result.shelves,
